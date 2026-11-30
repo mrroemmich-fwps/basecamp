@@ -95,10 +95,30 @@
   .pad button{border:0;border-radius:16px;padding:16px 0;font:800 1.5rem Bitter,serif;background:var(--ink);color:#fff;cursor:pointer}
   .pad button.soft{background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:1.1rem}
   .msg{min-height:1.5em;text-align:center;font-weight:600;color:var(--bad)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .loading{padding:40px 0;text-align:center;color:var(--muted)}
   #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .25s;z-index:40;max-width:92vw}
   #toast.show{transform:translateX(-50%) translateY(0)} #toast.err{background:var(--bad)}
-  @media print{header.top,nav.tabs,#toast,.noprint{display:none!important}.panel{display:block!important}.card{box-shadow:none;break-inside:avoid}}
+  /* reading tools (same as the subject pages: text size + read aloud; font button comes from fontpick.js) */
+  .a11y{position:fixed;right:12px;bottom:12px;display:flex;gap:6px;z-index:30;font-size:16px}
+  .a11y button{width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:var(--card);color:var(--ink);font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:1.05rem;line-height:1;padding:0}
+  .a11y button b{font-size:1.35em}
+  .a11y button[aria-pressed=true],.a11y button.on{background:var(--ink);color:#fff}
+  .a11y .sizes{position:absolute;right:0;bottom:56px;display:flex;align-items:flex-end;gap:6px;background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .a11y .sizes[hidden]{display:none}
+  .a11y .sizes .lbl{font-size:12px;font-weight:700;color:var(--muted);align-self:center;margin-right:2px;white-space:nowrap}
+  .a11y .sizes button{width:40px;height:40px;border-radius:10px;box-shadow:none;border-width:1px;display:grid;place-items:end center;padding-bottom:5px}
+  .a11y .sizes button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .a11y .sizes .s1{font-size:12px} .a11y .sizes .s2{font-size:15px} .a11y .sizes .s3{font-size:18px} .a11y .sizes .s4{font-size:22px} .a11y .sizes .s5{font-size:26px}
+  html[data-size="2"]{font-size:115%} html[data-size="2"] body{font-size:19.5px}
+  html[data-size="3"]{font-size:130%} html[data-size="3"] body{font-size:22px}
+  html[data-size="4"]{font-size:150%} html[data-size="4"] body{font-size:25.5px}
+  html[data-size="5"]{font-size:175%} html[data-size="5"] body{font-size:30px}
+  html[data-size] header.top{font-size:17px}
+  .spk{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;cursor:pointer;font-size:.95rem;line-height:1;padding:3px 7px;margin-right:6px;vertical-align:1px}
+  html:not(.speak) .spk{display:none}
+  .hero .spk{background:var(--card)}
+  @media print{header.top,nav.tabs,#toast,.noprint,.a11y,.spk{display:none!important}.panel{display:block!important}.card{box-shadow:none;break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -120,34 +140,34 @@
 
   <!-- ===================== HOW IT WORKS ===================== -->
   <section class="panel" id="how">
-    <div class="card hero">
+    <div class="card hero rd">
       <h1>Pick something you love. Show what you know.</h1>
-      <p>Choose any topic: a hockey player, old cars, video games, dogs, cooking. You research it, then look at it through four lenses: Language Arts, Math, Social Studies and Science. At the end you teach the class about it.</p>
+      <p>Choose any topic: a sport like hockey, old cars, video games, dogs, cooking. You research it, then look at it through four lenses: Language Arts, Math, Social Studies and Science. At the end you teach the class about it.</p>
     </div>
 
     <h2>The four lenses</h2>
     <p class="muted" style="margin-top:0">Your project needs one task from each lens. See the <a href="#ideas" onclick="showTab('ideas')">Ideas &amp; tasks</a> tab for choices.</p>
     <div class="grid">
-      <div class="card lens" style="--c:var(--ela)"><div class="ico">✏️</div><h3>Language Arts</h3><p class="small" style="margin:0">Research it, present it, plus one extra task: a piece of writing, a media analysis or a careers look-up.</p></div>
-      <div class="card lens" style="--c:var(--math)"><div class="ico">📊</div><h3>Math</h3><p class="small" style="margin:0">Use real numbers from your topic: graphs, averages, percents, rates, measuring or scale.</p></div>
-      <div class="card lens" style="--c:var(--social)"><div class="ico">🌎</div><h3>Social Studies</h3><p class="small" style="margin:0">Connect your topic to people: money and jobs, ads, rules and rights, culture, or how it changed over time.</p></div>
-      <div class="card lens" style="--c:var(--science)"><div class="ico">🔬</div><h3>Science</h3><p class="small" style="margin:0">Explain the science behind it: how it works, what it's made of, or how it affects bodies, animals or the environment.</p></div>
+      <div class="card lens rd" style="--c:var(--ela)"><div class="ico">✏️</div><h3>Language Arts</h3><p class="small" style="margin:0">Research it, present it, plus one extra task: a piece of writing, a media analysis or a careers look-up.</p></div>
+      <div class="card lens rd" style="--c:var(--math)"><div class="ico">📊</div><h3>Math</h3><p class="small" style="margin:0">Use real numbers from your topic: graphs, averages, percents, rates, measuring or scale.</p></div>
+      <div class="card lens rd" style="--c:var(--social)"><div class="ico">🌎</div><h3>Social Studies</h3><p class="small" style="margin:0">Connect your topic to people: money and jobs, ads, rules and rights, culture, or how it changed over time.</p></div>
+      <div class="card lens rd" style="--c:var(--science)"><div class="ico">🔬</div><h3>Science</h3><p class="small" style="margin:0">Explain the science behind it: how it works, what it's made of, or how it affects bodies, animals or the environment.</p></div>
     </div>
 
     <h2 style="margin-top:8px">The 3-week sprint</h2>
     <p class="muted" style="margin-top:0">12 classes, 4 a week. <span class="conf">★ = check-in with your teacher</span></p>
     <div class="days">
-      <div class="card"><h3 style="margin-top:0">Week 1: Plan and research</h3><ol>
+      <div class="card rd"><h3 style="margin-top:0">Week 1: Plan and research</h3><ol>
         <li><strong>Pick and pitch.</strong> Choose your topic, write your big question and fill in your proposal. <span class="conf">★</span></li>
         <li><strong>Research.</strong> Find at least 3 sources.</li>
         <li><strong>Research.</strong> Take notes in your own words.</li>
         <li><strong>Research.</strong> Check your sources and sort fact from opinion.</li></ol></div>
-      <div class="card"><h3 style="margin-top:0">Week 2: Lens tasks</h3><ol start="5">
+      <div class="card rd"><h3 style="margin-top:0">Week 2: Lens tasks</h3><ol start="5">
         <li><strong>Math task</strong></li>
         <li><strong>Social task</strong></li>
         <li><strong>Science task</strong></li>
         <li><strong>ELA choice task</strong>, then finish anything left. <span class="conf">★</span></li></ol></div>
-      <div class="card"><h3 style="margin-top:0">Week 3: Build, present, reflect</h3><ol start="9">
+      <div class="card rd"><h3 style="margin-top:0">Week 3: Build, present, reflect</h3><ol start="9">
         <li><strong>Build</strong> your slides, poster, video or model.</li>
         <li><strong>Get feedback</strong> from a partner and fix things. <span class="conf">★</span></li>
         <li><strong>Present</strong> for 3 to 5 minutes and answer 2 questions.</li>
@@ -159,13 +179,13 @@
     <div class="card scroll"><table>
       <thead><tr><th>What</th><th>1 Beginning</th><th>2 Developing</th><th>3 Meeting</th><th>4 Exceeding</th></tr></thead>
       <tbody>
-        <tr><th>ELA: research</th><td>Unclear question, 1 source, notes copied</td><td>Clear topic, 2 sources, some notes in my own words</td><td>Focused question, 3+ trustworthy sources, notes in my own words, sources listed</td><td>I explain why each source is trustworthy and sort fact from opinion on my own</td></tr>
-        <tr><th>ELA: choice task</th><td>Not finished or off topic</td><td>Finished, with gaps or many errors</td><td>Finished, organized, few errors, suits the audience</td><td>Polished, well organized, strong word choice</td></tr>
-        <tr><th>ELA: presenting</th><td>I read from notes; visuals missing</td><td>Some eye contact; visuals help a bit</td><td>Clear voice, eye contact, visuals support my ideas, I answer questions</td><td>I hook the audience; visuals add meaning; detailed answers</td></tr>
-        <tr><th>Math</th><td>Work missing or mostly wrong</td><td>Some correct work, little explaining</td><td>Correct work shown; I explain what the answer means for my topic</td><td>I also check my answer makes sense and make a prediction or conclusion</td></tr>
-        <tr><th>Social</th><td>Facts only, no link to people</td><td>A link, but not explained</td><td>I explain how my topic connects to money, rights, identity or change</td><td>I explain different points of view and take a side with reasons</td></tr>
-        <tr><th>Science</th><td>No science ideas</td><td>Names a science idea but unclear</td><td>I explain the science correctly using key words</td><td>I use the science on a new example, a job or a safety issue</td></tr>
-        <tr><th>Work habits</th><td>Lots of reminders, missed check-ins</td><td>Some check-ins met</td><td>Check-ins met; I use feedback</td><td>I work on my own, ask for feedback and improve</td></tr>
+        <tr class="rd"><th>ELA: research</th><td>Unclear question, 1 source, notes copied</td><td>Clear topic, 2 sources, some notes in my own words</td><td>Focused question, 3+ trustworthy sources, notes in my own words, sources listed</td><td>I explain why each source is trustworthy and sort fact from opinion on my own</td></tr>
+        <tr class="rd"><th>ELA: choice task</th><td>Not finished or off topic</td><td>Finished, with gaps or many errors</td><td>Finished, organized, few errors, suits the audience</td><td>Polished, well organized, strong word choice</td></tr>
+        <tr class="rd"><th>ELA: presenting</th><td>I read from notes; visuals missing</td><td>Some eye contact; visuals help a bit</td><td>Clear voice, eye contact, visuals support my ideas, I answer questions</td><td>I hook the audience; visuals add meaning; detailed answers</td></tr>
+        <tr class="rd"><th>Math</th><td>Work missing or mostly wrong</td><td>Some correct work, little explaining</td><td>Correct work shown; I explain what the answer means for my topic</td><td>I also check my answer makes sense and make a prediction or conclusion</td></tr>
+        <tr class="rd"><th>Social</th><td>Facts only, no link to people</td><td>A link, but not explained</td><td>I explain how my topic connects to money, rights, identity or change</td><td>I explain different points of view and take a side with reasons</td></tr>
+        <tr class="rd"><th>Science</th><td>No science ideas</td><td>Names a science idea but unclear</td><td>I explain the science correctly using key words</td><td>I use the science on a new example, a job or a safety issue</td></tr>
+        <tr class="rd"><th>Work habits</th><td>Lots of reminders, missed check-ins</td><td>Some check-ins met</td><td>Check-ins met; I use feedback</td><td>I work on my own, ask for feedback and improve</td></tr>
       </tbody>
     </table></div>
     <div class="card noprint"><div class="row between"><span><strong>Ready?</strong> Sign in with your Avalanche HQ nickname and PIN to start your project.</span><button class="btn gold" onclick="showTab('mine')">Start my project →</button></div></div>
@@ -184,12 +204,12 @@
     <div class="card scroll"><table>
       <thead><tr><th>Topic</th><th>✏️ ELA</th><th>📊 Math</th><th>🌎 Social</th><th>🔬 Science</th></tr></thead>
       <tbody>
-        <tr><th>A hockey player</th><td>Persuasive paragraph (Gr 8) or essay comparing two players (Gr 9)</td><td>Graph points per season; find points per game</td><td>Player salaries, the salary cap and the players' union</td><td>Heart and lungs during a 45-second shift (Gr 8) or what a stick is made of (Gr 9)</td></tr>
-        <tr><th>Old cars</th><td>Compare a vintage car ad with a modern one</td><td>Convert mph to km/h; percent value gained since new</td><td>How car ads shaped what people buy; how cars changed towns</td><td>An engine as simple machines (Gr 8) or burning fuel and rust (Gr 9)</td></tr>
-        <tr><th>Video games</th><td>Review a game for a certain audience</td><td>Survey the class; bar graph and conclusions</td><td>Age ratings and loot boxes: who should make the rules?</td><td>How screens make light (Gr 8) or circuits in a controller (Gr 9)</td></tr>
-        <tr><th>Dogs or horses</th><td>ALIS look-up of animal jobs, or a cover letter for one (Gr 9)</td><td>Cost to own for a year; cost per month</td><td>Dogs or horses in First Nations and Métis communities over time</td><td>How breeds were made by choosing parents (Gr 9)</td></tr>
-        <tr><th>Fishing or hunting</th><td>Instruction sheet for a safe trip</td><td>Measure and convert length and weight; average catch</td><td>Licences, Treaty rights and conservation laws</td><td>Fish adaptations and water quality in an Alberta lake (Gr 8)</td></tr>
-        <tr><th>Cooking or baking</th><td>Write and test a recipe</td><td>Scale a recipe up or down; cost per serving</td><td>Food advertising and quality of life</td><td>Digestion (Gr 8) or chemical change in baking (Gr 9)</td></tr>
+        <tr class="rd"><th>A sport (e.g. hockey)</th><td>Persuasive paragraph on the greatest player (Gr 8) or essay comparing two teams or players (Gr 9)</td><td>Graph a team's or player's points per season; find points per game</td><td>Player salaries, the salary cap and the players' union</td><td>Heart and lungs during a 45-second shift (Gr 8), how arenas make and keep ice, or what a stick is made of (Gr 9)</td></tr>
+        <tr class="rd"><th>Old cars</th><td>Compare a vintage car ad with a modern one</td><td>Convert mph to km/h; percent value gained since new</td><td>How car ads shaped what people buy; how cars changed towns</td><td>An engine as simple machines (Gr 8) or burning fuel and rust (Gr 9)</td></tr>
+        <tr class="rd"><th>Video games</th><td>Review a game for a certain audience</td><td>Survey the class; bar graph and conclusions</td><td>Age ratings and loot boxes: who should make the rules?</td><td>How screens make light (Gr 8) or circuits in a controller (Gr 9)</td></tr>
+        <tr class="rd"><th>Dogs or horses</th><td>ALIS look-up of animal jobs, or a cover letter for one (Gr 9)</td><td>Cost to own for a year; cost per month</td><td>Dogs or horses in First Nations and Métis communities over time</td><td>How breeds were made by choosing parents (Gr 9)</td></tr>
+        <tr class="rd"><th>Fishing or hunting</th><td>Instruction sheet for a safe trip</td><td>Measure and convert length and weight; average catch</td><td>Licences, Treaty rights and conservation laws</td><td>Fish adaptations and water quality in an Alberta lake (Gr 8)</td></tr>
+        <tr class="rd"><th>Cooking or baking</th><td>Write and test a recipe</td><td>Scale a recipe up or down; cost per serving</td><td>Food advertising and quality of life</td><td>Digestion (Gr 8) or chemical change in baking (Gr 9)</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -255,6 +275,7 @@ const LENS = {
       { t: 'Cameras, screens, video games', g8: ['Explain how light, lenses or screens work.', 'SCI8 Unit C'], g9: ['Explain the circuits and electricity inside it, or what happens to e-waste.', 'SCI9 Unit D'] },
       { t: 'Animals, pets, farming, fishing', g8: ['Explain how water animals adapt, or how water quality affects them.', 'SCI8 Unit E'], g9: ['Explain how traits are passed on, or how breeds were made (artificial selection).', 'SCI9 Unit A'] },
       { t: 'Environment, outdoors, pollution', g8: ['Explain how your topic affects water and the living things in it.', 'SCI8 Unit E'], g9: ['Explain how your topic affects air or water quality (pH, pollution).', 'SCI9 Unit C'] },
+      { t: 'Arenas, rinks, ice', g8: ['Explain how an arena makes and keeps ice: cold liquid (brine) is pumped through pipes under the floor to pull heat out of the water.', 'SCI8 Unit A'], g9: ['Explain how an arena makes ice: freezing is a physical change, and the ice plant turns electrical energy into cooling.', 'SCI9 Units B, D'] },
       { t: 'Space, planes, rockets', g8: ['Explain how flying machines were developed over time.', 'SCI8 Unit D'], g9: ['Explain space technology and everyday things that came from it.', 'SCI9 Unit E'] }
     ] }
 };
@@ -305,10 +326,11 @@ function setMenuGrade(g) {
     <div class="card lens" style="--c:${L.color}">
       <h2><span class="ico">${L.ico}</span> ${esc(L.name)}</h2><p class="muted small" style="margin:0 0 6px">${esc(L.intro)}</p>
       <div class="scroll"><table><tbody>${L.tasks.map(t => { const x = taskText(k, t, g);
-        return `<tr><th style="width:30%">${esc(t.t)}</th><td>${esc(x.what)}</td><td style="width:1%"><span class="code">${esc(x.code)}</span></td></tr>`; }).join('')}
+        return `<tr class="rd"><th style="width:30%">${esc(t.t)}</th><td>${esc(x.what)}</td><td style="width:1%"><span class="code">${esc(x.code)}</span></td></tr>`; }).join('')}
         <tr><th>${esc(OWN)}</th><td colspan="2" class="muted">Have a better idea? Describe it in your proposal and your teacher will check it.</td></tr>
       </tbody></table></div>
     </div>`).join('');
+  RT.addSpeak($('#menus'));
 }
 
 /* ============================================================
@@ -340,6 +362,7 @@ function forget() { token = null; ME = null; F = {}; dirty = {}; ss.set('avToken
 
 async function start() {
   setMenuGrade(menuGrade);
+  RT.addSpeak();
   showTab(['how', 'ideas', 'mine'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'how');
   if (PP_API.includes('PASTE')) {
     $('#app').innerHTML = '<div class="card"><h2>Almost ready</h2><p>The project tracker isn\'t connected yet. Your teacher needs to paste the Passion Project link into this page (see SETUP.md).</p></div>';
@@ -462,16 +485,16 @@ function drawProject() {
         <span class="saved" id="saved">${ME.open ? 'Saves as you type' : 'Locked by your teacher'}</span></div>
       <div class="steps">${STEPS.map(s => `<a href="#step${s.n}" class="${stepDone(s.k) ? 'done' : ''}">${stepDone(s.k) ? '✓' : s.n}. ${esc(s.name)}<small>${stepDone(s.k) ? 'Done ' + esc(day(F[s.k])) : s.when}</small></a>`).join('')}</div>
     </div>
-    ${F.teacherNote ? `<div class="card note"><strong>Note from your teacher:</strong> ${esc(F.teacherNote)}</div>` : ''}
+    ${F.teacherNote ? `<div class="card note rd"><strong>Note from your teacher:</strong> ${esc(F.teacherNote)}</div>` : ''}
     ${ME.showScores && SCORES.some(([k]) => F[k]) ? `<div class="card"><h2>My marks</h2><table><tbody>${SCORES.map(([k, n]) => `<tr><th>${esc(n)}</th><td>${F[k] ? esc(F[k]) + ' / 4' : '<span class="muted">Not marked yet</span>'}</td></tr>`).join('')}</tbody></table>
       <p class="small muted" style="margin:6px 0 0">3 means you met the goal. See "How it works" for what each level looks like.</p></div>` : ''}
 
-    <div class="card stepcard ${sent ? 'done' : ''}" id="step1">
+    <div class="card rd stepcard ${sent ? 'done' : ''}" id="step1">
       <h2><span class="n">${sent ? '✓' : 1}</span>Pick and pitch</h2>
       <p class="muted small" style="margin:0">Fill this in, then send it to your teacher. You can still change it after.</p>
       <label class="f">My grade</label>
       <div class="seg" role="group" aria-label="My grade">${['8', '9'].map(g => `<button type="button" data-grade="${g}" aria-pressed="${F.grade === g}" ${ME.open ? '' : 'disabled'}>Grade ${g}</button>`).join('')}</div>
-      ${field('topic', 'My topic', 'e.g. Connor McDavid, 1960s muscle cars, Minecraft')}
+      ${field('topic', 'My topic', 'e.g. hockey, 1960s muscle cars, Minecraft')}
       ${field('question', 'My big question', "Something you really want to find out. It can't be answered with one Google search.", 'area', 'style="min-height:54px"')}
       ${field('why', 'Why I chose this topic', '', 'area', 'style="min-height:54px"')}
       ${field('know', 'What I already know', '', 'area')}
@@ -489,7 +512,7 @@ function drawProject() {
         : ME.open ? `<button class="btn gold" onclick="sendProposal()">Send my proposal to my teacher</button>` : ''}</div>
     </div>
 
-    <div class="card stepcard ${stepDone('p2') ? 'done' : ''}" id="step2">
+    <div class="card rd stepcard ${stepDone('p2') ? 'done' : ''}" id="step2">
       <h2><span class="n">${stepDone('p2') ? '✓' : 2}</span>Research</h2>
       <ul class="tips small"><li>Find at least 3 sources. Put your notes in your own words.</li>
         <li>Is each source trustworthy? Who made it? Is it recent? Is it fact or opinion?</li></ul>
@@ -497,14 +520,14 @@ function drawProject() {
       <div class="row" style="margin-top:12px">${markBtn('p2', 'My research is done')}</div>
     </div>
 
-    <div class="card stepcard ${stepDone('p3') ? 'done' : ''}" id="step3">
+    <div class="card rd stepcard ${stepDone('p3') ? 'done' : ''}" id="step3">
       <h2><span class="n">${stepDone('p3') ? '✓' : 3}</span>Lens tasks</h2>
       <p class="muted small" style="margin:0">Do your four tasks. Keep your work in one Google Doc or Slides so you can link it in step 4.</p>
       <ul class="tips">${['ela', 'math', 'social', 'science'].map(l => `<li>${LENS[l].ico} <strong>${esc(LENS[l].name)}:</strong> ${F[l] ? esc(F[l]) : '<span class="muted">not chosen yet</span>'} ${F[l] ? (lensOK(l) ? '<span class="pill ok">OK</span>' : '<span class="pill wait">waiting</span>') : ''}</li>`).join('')}</ul>
       <div class="row" style="margin-top:12px">${markBtn('p3', 'All four tasks are done')}</div>
     </div>
 
-    <div class="card stepcard ${stepDone('p4') ? 'done' : ''}" id="step4">
+    <div class="card rd stepcard ${stepDone('p4') ? 'done' : ''}" id="step4">
       <h2><span class="n">${stepDone('p4') ? '✓' : 4}</span>Build</h2>
       <p class="muted small" style="margin:0">Make your presentation. Show it to a partner and fix one thing they suggest.</p>
       ${field('workLink', 'Link to my work', 'Paste the share link to your Slides, Doc or video. Set sharing so your teacher can view it.', 'url', 'placeholder="https://docs.google.com/..."')}
@@ -512,13 +535,13 @@ function drawProject() {
       <div class="row" style="margin-top:12px">${markBtn('p4', 'My presentation is ready')}</div>
     </div>
 
-    <div class="card stepcard ${stepDone('p5') ? 'done' : ''}" id="step5">
+    <div class="card rd stepcard ${stepDone('p5') ? 'done' : ''}" id="step5">
       <h2><span class="n">${stepDone('p5') ? '✓' : 5}</span>Present</h2>
       <ul class="tips small"><li>Talk for 3 to 5 minutes. Look at your audience.</li><li>Use your visuals to explain, not just to read from.</li><li>Answer 2 questions at the end.</li></ul>
       <div class="row" style="margin-top:12px">${markBtn('p5', 'I presented')}</div>
     </div>
 
-    <div class="card stepcard ${stepDone('p6') ? 'done' : ''}" id="step6">
+    <div class="card rd stepcard ${stepDone('p6') ? 'done' : ''}" id="step6">
       <h2><span class="n">${stepDone('p6') ? '✓' : 6}</span>Reflect</h2>
       ${field('learned', 'What is the most interesting thing I learned?', '', 'area')}
       ${field('proud', 'What am I proudest of?', '', 'area')}
@@ -528,6 +551,7 @@ function drawProject() {
       <div class="row" style="margin-top:12px">${markBtn('p6', 'My reflection is done')}</div>
     </div>`;
   wire();
+  RT.addSpeak($('#app'));
 }
 
 /* ---------- form wiring and saving ---------- */
@@ -606,6 +630,64 @@ async function markStep(k, done) {
 }
 window.addEventListener('beforeunload', e => { if (Object.keys(dirty).length) { flush(); e.preventDefault(); e.returnValue = ''; } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+
+/* ============================================================
+   Reading tools: text size (5 steps) and read aloud, same as the subject pages.
+   Settings are shared with the rest of Basecamp (bc-size, bc-speak). The Ff font button is added by fontpick.js.
+   ============================================================ */
+const RT = (function () {
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const root = document.documentElement, canSpeak = 'speechSynthesis' in window;
+  const tools = document.createElement('div'); tools.className = 'a11y'; tools.setAttribute('aria-label', 'Reading tools');
+  const SIZES = [['1', 'Normal'], ['2', 'Larger'], ['3', 'Large'], ['4', 'Extra large'], ['5', 'Largest']];
+  tools.innerHTML = '<div class="sizes" id="sizePick" role="group" aria-label="Text size" hidden><span class="lbl">Text size</span>' +
+      SIZES.map(([n, name]) => `<button type="button" data-size="${n}" aria-pressed="false" title="${name}"><span aria-hidden="true" class="s${n}">A</span><span class="sr">${name}</span></button>`).join('') + '</div>' +
+    '<button type="button" data-t="size" aria-expanded="false" aria-controls="sizePick" title="Text size"><span aria-hidden="true">A</span><b aria-hidden="true">A</b><span class="sr">Text size</span></button>' +
+    (canSpeak ? '<button type="button" data-t="speak" aria-pressed="false" title="Read aloud">🔊<span class="sr">Read aloud</span></button>' : '');
+  document.body.appendChild(tools);
+  const sizeBox = tools.querySelector('#sizePick'), sizeBtn = tools.querySelector('[data-t=size]');
+  const setSize = n => {
+    n = String(Math.min(5, Math.max(1, Number(n) || 1)));
+    if (n === '1') root.removeAttribute('data-size'); else root.setAttribute('data-size', n);
+    sizeBox.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', b.dataset.size === n));
+    sizeBtn.classList.toggle('on', n !== '1'); store.set('bc-size', n);
+  };
+  const openPick = open => { sizeBox.hidden = !open; sizeBtn.setAttribute('aria-expanded', open); if (open) { document.dispatchEvent(new CustomEvent('bc-picker', { detail: 'size' })); (sizeBox.querySelector('[aria-pressed=true]') || sizeBox.querySelector('button')).focus(); } };
+  document.addEventListener('bc-picker', e => { if (e.detail !== 'size' && !sizeBox.hidden) { sizeBox.hidden = true; sizeBtn.setAttribute('aria-expanded', false); } });
+  sizeBtn.addEventListener('click', () => openPick(sizeBox.hidden));
+  sizeBox.addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (b) setSize(b.dataset.size); });
+  sizeBox.addEventListener('keydown', e => {
+    const cur = Number(root.getAttribute('data-size') || 1);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); setSize(cur + 1); sizeBox.querySelector('[aria-pressed=true]').focus(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); setSize(cur - 1); sizeBox.querySelector('[aria-pressed=true]').focus(); }
+    if (e.key === 'Escape') { openPick(false); sizeBtn.focus(); }
+  });
+  document.addEventListener('click', e => { if (!sizeBox.hidden && !e.target.closest('.a11y')) openPick(false); });
+  setSize(store.get('bc-size') || (store.get('bc-big') === '1' ? '2' : '1'));
+
+  const setT = (k, on) => { root.classList.toggle(k, on); const b = tools.querySelector('[data-t=' + k + ']'); if (b) b.setAttribute('aria-pressed', on); store.set('bc-' + k, on ? '1' : '0'); if (!on && k === 'speak' && canSpeak) speechSynthesis.cancel(); };
+  const spk = tools.querySelector('[data-t=speak]');
+  if (spk) { spk.addEventListener('click', () => setT('speak', !root.classList.contains('speak'))); setT('speak', store.get('bc-speak') === '1'); }
+
+  const spoken = t => t.replace(/🔊|✓|✗|★|[✏️📊🌎🔬]/gu, '').replace(/(\d)\s*\/\s*(\d)/g, '$1 out of $2').replace(/→/g, '').replace(/·/g, ', ')
+    .replace(/\bGr (\d)/g, 'Grade $1').replace(/\bELA\b/g, 'E L A').replace(/\s+/g, ' ').trim();
+  const speak = text => { if (!canSpeak) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(spoken(text)); u.lang = 'en-CA'; u.rate = .92; speechSynthesis.speak(u); };
+  // what to read: the words on the card, not the codes, form boxes or buttons
+  const textOf = el => { const c = el.cloneNode(true); c.querySelectorAll('.spk,.sr,.code,.n,input,textarea,select,button,.saved,.steps').forEach(x => x.remove());
+    c.querySelectorAll('td,th,li,p,h2,h3,label,.desc,.hint').forEach(x => x.insertAdjacentText('afterend', '. ')); c.querySelectorAll('.hint').forEach(x => x.insertAdjacentText('beforebegin', '. ')); return c.textContent; };
+  // Everything marked .rd gets a 🔊 button (shown only when read aloud is on). Table rows get it in their first cell; step cards in their heading.
+  function addSpeak(scope) {
+    if (!canSpeak) return;
+    (scope || document).querySelectorAll('.rd').forEach(el => {
+      const host = el.tagName === 'TR' ? el.firstElementChild : (el.querySelector(':scope > h2, :scope > h3') || el);
+      if (host.querySelector(':scope > .spk')) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'spk'; b.title = 'Read this aloud'; b.innerHTML = '🔊<span class="sr">Read aloud</span>';
+      b.addEventListener('click', e => { e.stopPropagation(); speak(textOf(el)); });
+      host.prepend(b);
+    });
+  }
+  return { addSpeak };
+})();
 
 start();
 </script>
