@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passion Project · 8/9 Collab Basecamp</title>
+<meta name="description" content="Pick a topic you love and show your learning in Language Arts, Math, Social Studies and Science.">
+<meta name="theme-color" content="#22392b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fontpick.css">
+<style>
+  :root{
+    --gold:#e9b949; --rust:#c8553d; --ink:#22392b; --ink-2:#2f4d3a; --paper:#f3efe4; --card:#fffdf8;
+    --line:#ddd3bd; --muted:#6b6a5c; --blue:#3c7a9e; --green:#4f7d3a; --good:#2f7d4a; --bad:#b3412c; --r:16px;
+    --ela:#3c7a9e; --math:#c8553d; --social:#8a5a2b; --science:#4f7d3a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;padding-bottom:72px}
+  h1,h2,h3,.brand,.big{font-family:Bitter,Georgia,serif}
+  h2{margin:0 0 6px} h3{margin:14px 0 4px}
+  button,input,select,textarea{font:inherit}
+  a{color:var(--blue)}
+  .wrap{max-width:980px;margin:0 auto;padding:0 16px}
+  header.top{background:var(--ink);color:#fff;position:sticky;top:0;z-index:10}
+  .bar{display:flex;align-items:center;gap:12px;min-height:58px}
+  .brand{font-size:1.25rem;font-weight:800;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}
+  .brand svg{width:28px;height:28px}
+  header .who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:.95rem;color:#d9e2d6}
+  header .who button{background:var(--gold);color:var(--ink);border:0;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer}
+  header .who button.out{background:transparent;color:#fff;border:1px solid #6f8a72}
+  .back{color:#d9e2d6;text-decoration:none;white-space:nowrap} .back:hover{color:#fff}
+  .stripe{height:5px;background:linear-gradient(90deg,var(--green),var(--gold),var(--rust))}
+  #busy{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gold);z-index:50;transition:width .4s}
+  body.busy #busy{width:85%;transition:width 4s ease-out}
+  nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px 0 12px}
+  nav.tabs button{border:2px solid var(--ink);background:var(--card);border-radius:999px;padding:7px 16px;font-weight:700;cursor:pointer;white-space:nowrap;color:var(--ink)}
+  nav.tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+  .panel{display:none} .panel.on{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 2px 0 var(--line);margin-bottom:14px}
+  .hero{background:var(--ink);color:#fff;border:0}
+  .hero h1{margin:0 0 6px;font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.1}
+  .hero p{margin:0;color:#dfe7dc;max-width:640px}
+  .muted{color:var(--muted)} .small{font-size:.9rem}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .between{justify-content:space-between}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:700;background:var(--paper);border:1px solid var(--line)}
+  .pill.ok{background:#e1efdc;border-color:#a9cf9b;color:#24572f}
+  .pill.wait{background:#fbf0d4;border-color:#ecd08a;color:#6d5310}
+  .btn{border:0;border-radius:999px;padding:9px 16px;font-weight:700;background:var(--ink);color:#fff;cursor:pointer}
+  .btn:hover{background:var(--ink-2)} .btn.gold{background:var(--gold);color:var(--ink)} .btn.rust{background:var(--rust)}
+  .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)} .btn.small{padding:5px 12px;font-size:.9rem}
+  .btn[disabled]{opacity:.5;cursor:not-allowed}
+  body.busy .btn{pointer-events:none}
+  .lens{border-top:6px solid var(--c);}
+  .lens .ico{font-size:1.6rem}
+  .code{font:600 .78rem/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+  table{border-collapse:collapse;width:100%;font-size:.95rem}
+  th,td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+  th{font-family:Bitter,Georgia,serif;background:var(--paper)}
+  .scroll{overflow-x:auto}
+  .days{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:700px){.days{grid-template-columns:1fr}}
+  .days ol{margin:6px 0 0;padding-left:20px} .days li{margin:4px 0}
+  .conf{display:inline-block;font-size:.8rem;font-weight:700;color:var(--rust)}
+  .seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+  .seg button{border:0;background:var(--card);padding:6px 16px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  label.f{display:block;font-weight:700;margin:12px 0 4px}
+  label.f .hint{display:block;font-weight:400;color:var(--muted);font-size:.9rem}
+  input[type=text],input[type=url],select,textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+  textarea{min-height:76px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink)}
+  input:disabled,select:disabled,textarea:disabled{background:var(--paper);color:var(--muted)}
+  .lensbox{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:10px 12px;margin-top:12px;background:#fff}
+  .lensbox .desc{font-size:.92rem;margin:6px 0 0}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .steps a{flex:1 1 120px;text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card);font-weight:700;font-size:.95rem}
+  .steps a.done{border-color:var(--good);background:#e1efdc}
+  .steps a small{display:block;font-weight:400;color:var(--muted)}
+  .stepcard h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-size:1rem;margin-right:8px;vertical-align:middle}
+  .stepcard.done h2 .n{background:var(--good)}
+  .note{background:#fbf0d4;border:1px solid #ecd08a;border-radius:12px;padding:10px 14px}
+  .saved{font-size:.88rem;color:var(--muted);min-height:1.3em}
+  .tips{margin:6px 0 0;padding-left:20px} .tips li{margin:3px 0}
+  /* sign in */
+  .signin{max-width:520px;margin:0 auto}
+  .nicks{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:12px}
+  .nicks button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:14px 8px;font:700 1.05rem "Source Sans 3",sans-serif;cursor:pointer;color:var(--ink)}
+  .nicks button:hover{border-color:var(--ink)}
+  .dots{display:flex;gap:14px;justify-content:center;margin:18px 0}
+  .dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)} .dots i.on{background:var(--ink)}
+  .dots.shake{animation:shake .35s} @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+  .pad button{border:0;border-radius:16px;padding:16px 0;font:800 1.5rem Bitter,serif;background:var(--ink);color:#fff;cursor:pointer}
+  .pad button.soft{background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:1.1rem}
+  .msg{min-height:1.5em;text-align:center;font-weight:600;color:var(--bad)}
+  .loading{padding:40px 0;text-align:center;color:var(--muted)}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .25s;z-index:40;max-width:92vw}
+  #toast.show{transform:translateX(-50%) translateY(0)} #toast.err{background:var(--bad)}
+  @media print{header.top,nav.tabs,#toast,.noprint{display:none!important}.panel{display:block!important}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<div id="busy"></div>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27 12 11l5 8 4-6 9 14z" fill="#e9b949"/><path d="M12 11l-3 5 3-1 2 2z" fill="#fffdf8"/></svg>Passion Project</a>
+    <span class="who" id="who"></span>
+  </div>
+  <div class="stripe"></div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" aria-label="Passion Project sections">
+    <button data-p="how">How it works</button>
+    <button data-p="ideas">Ideas &amp; tasks</button>
+    <button data-p="mine">My project</button>
+  </nav>
+
+  <!-- ===================== HOW IT WORKS ===================== -->
+  <section class="panel" id="how">
+    <div class="card hero">
+      <h1>Pick something you love. Show what you know.</h1>
+      <p>Choose any topic: a hockey player, old cars, video games, dogs, cooking. You research it, then look at it through four lenses: Language Arts, Math, Social Studies and Science. At the end you teach the class about it.</p>
+    </div>
+
+    <h2>The four lenses</h2>
+    <p class="muted" style="margin-top:0">Your project needs one task from each lens. See the <a href="#ideas" onclick="showTab('ideas')">Ideas &amp; tasks</a> tab for choices.</p>
+    <div class="grid">
+      <div class="card lens" style="--c:var(--ela)"><div class="ico">✏️</div><h3>Language Arts</h3><p class="small" style="margin:0">Research it, present it, plus one extra task: a piece of writing, a media analysis or a careers look-up.</p></div>
+      <div class="card lens" style="--c:var(--math)"><div class="ico">📊</div><h3>Math</h3><p class="small" style="margin:0">Use real numbers from your topic: graphs, averages, percents, rates, measuring or scale.</p></div>
+      <div class="card lens" style="--c:var(--social)"><div class="ico">🌎</div><h3>Social Studies</h3><p class="small" style="margin:0">Connect your topic to people: money and jobs, ads, rules and rights, culture, or how it changed over time.</p></div>
+      <div class="card lens" style="--c:var(--science)"><div class="ico">🔬</div><h3>Science</h3><p class="small" style="margin:0">Explain the science behind it: how it works, what it's made of, or how it affects bodies, animals or the environment.</p></div>
+    </div>
+
+    <h2 style="margin-top:8px">The 3-week sprint</h2>
+    <p class="muted" style="margin-top:0">12 classes, 4 a week. <span class="conf">★ = check-in with your teacher</span></p>
+    <div class="days">
+      <div class="card"><h3 style="margin-top:0">Week 1: Plan and research</h3><ol>
+        <li><strong>Pick and pitch.</strong> Choose your topic, write your big question and fill in your proposal. <span class="conf">★</span></li>
+        <li><strong>Research.</strong> Find at least 3 sources.</li>
+        <li><strong>Research.</strong> Take notes in your own words.</li>
+        <li><strong>Research.</strong> Check your sources and sort fact from opinion.</li></ol></div>
+      <div class="card"><h3 style="margin-top:0">Week 2: Lens tasks</h3><ol start="5">
+        <li><strong>Math task</strong></li>
+        <li><strong>Social task</strong></li>
+        <li><strong>Science task</strong></li>
+        <li><strong>ELA choice task</strong>, then finish anything left. <span class="conf">★</span></li></ol></div>
+      <div class="card"><h3 style="margin-top:0">Week 3: Build, present, reflect</h3><ol start="9">
+        <li><strong>Build</strong> your slides, poster, video or model.</li>
+        <li><strong>Get feedback</strong> from a partner and fix things. <span class="conf">★</span></li>
+        <li><strong>Present</strong> for 3 to 5 minutes and answer 2 questions.</li>
+        <li><strong>Reflect</strong> on what you learned.</li></ol></div>
+    </div>
+
+    <h2 style="margin-top:8px">How you'll be marked</h2>
+    <p class="muted" style="margin-top:0">Each row is marked 1 to 4. <strong>3 means you met the goal.</strong> Each subject gets its own mark.</p>
+    <div class="card scroll"><table>
+      <thead><tr><th>What</th><th>1 Beginning</th><th>2 Developing</th><th>3 Meeting</th><th>4 Exceeding</th></tr></thead>
+      <tbody>
+        <tr><th>ELA: research</th><td>Unclear question, 1 source, notes copied</td><td>Clear topic, 2 sources, some notes in my own words</td><td>Focused question, 3+ trustworthy sources, notes in my own words, sources listed</td><td>I explain why each source is trustworthy and sort fact from opinion on my own</td></tr>
+        <tr><th>ELA: choice task</th><td>Not finished or off topic</td><td>Finished, with gaps or many errors</td><td>Finished, organized, few errors, suits the audience</td><td>Polished, well organized, strong word choice</td></tr>
+        <tr><th>ELA: presenting</th><td>I read from notes; visuals missing</td><td>Some eye contact; visuals help a bit</td><td>Clear voice, eye contact, visuals support my ideas, I answer questions</td><td>I hook the audience; visuals add meaning; detailed answers</td></tr>
+        <tr><th>Math</th><td>Work missing or mostly wrong</td><td>Some correct work, little explaining</td><td>Correct work shown; I explain what the answer means for my topic</td><td>I also check my answer makes sense and make a prediction or conclusion</td></tr>
+        <tr><th>Social</th><td>Facts only, no link to people</td><td>A link, but not explained</td><td>I explain how my topic connects to money, rights, identity or change</td><td>I explain different points of view and take a side with reasons</td></tr>
+        <tr><th>Science</th><td>No science ideas</td><td>Names a science idea but unclear</td><td>I explain the science correctly using key words</td><td>I use the science on a new example, a job or a safety issue</td></tr>
+        <tr><th>Work habits</th><td>Lots of reminders, missed check-ins</td><td>Some check-ins met</td><td>Check-ins met; I use feedback</td><td>I work on my own, ask for feedback and improve</td></tr>
+      </tbody>
+    </table></div>
+    <div class="card noprint"><div class="row between"><span><strong>Ready?</strong> Sign in with your Avalanche HQ nickname and PIN to start your project.</span><button class="btn gold" onclick="showTab('mine')">Start my project →</button></div></div>
+  </section>
+
+  <!-- ===================== IDEAS & TASKS ===================== -->
+  <section class="panel" id="ideas">
+    <div class="card row between">
+      <div><h2>Task menus</h2><p class="muted small" style="margin:0">Pick one task from each lens. The codes show your teacher which learning goals it covers.</p></div>
+      <div class="seg" role="group" aria-label="Grade"><button data-g="8" onclick="setMenuGrade('8')">Grade 8</button><button data-g="9" onclick="setMenuGrade('9')">Grade 9</button></div>
+    </div>
+    <div id="menus"></div>
+
+    <h2>Example projects</h2>
+    <p class="muted" style="margin-top:0">Stuck connecting your topic to a lens? Here's how other topics could work.</p>
+    <div class="card scroll"><table>
+      <thead><tr><th>Topic</th><th>✏️ ELA</th><th>📊 Math</th><th>🌎 Social</th><th>🔬 Science</th></tr></thead>
+      <tbody>
+        <tr><th>A hockey player</th><td>Persuasive paragraph (Gr 8) or essay comparing two players (Gr 9)</td><td>Graph points per season; find points per game</td><td>Player salaries, the salary cap and the players' union</td><td>Heart and lungs during a 45-second shift (Gr 8) or what a stick is made of (Gr 9)</td></tr>
+        <tr><th>Old cars</th><td>Compare a vintage car ad with a modern one</td><td>Convert mph to km/h; percent value gained since new</td><td>How car ads shaped what people buy; how cars changed towns</td><td>An engine as simple machines (Gr 8) or burning fuel and rust (Gr 9)</td></tr>
+        <tr><th>Video games</th><td>Review a game for a certain audience</td><td>Survey the class; bar graph and conclusions</td><td>Age ratings and loot boxes: who should make the rules?</td><td>How screens make light (Gr 8) or circuits in a controller (Gr 9)</td></tr>
+        <tr><th>Dogs or horses</th><td>ALIS look-up of animal jobs, or a cover letter for one (Gr 9)</td><td>Cost to own for a year; cost per month</td><td>Dogs or horses in First Nations and Métis communities over time</td><td>How breeds were made by choosing parents (Gr 9)</td></tr>
+        <tr><th>Fishing or hunting</th><td>Instruction sheet for a safe trip</td><td>Measure and convert length and weight; average catch</td><td>Licences, Treaty rights and conservation laws</td><td>Fish adaptations and water quality in an Alberta lake (Gr 8)</td></tr>
+        <tr><th>Cooking or baking</th><td>Write and test a recipe</td><td>Scale a recipe up or down; cost per serving</td><td>Food advertising and quality of life</td><td>Digestion (Gr 8) or chemical change in baking (Gr 9)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <!-- ===================== MY PROJECT ===================== -->
+  <section class="panel" id="mine"><div id="app"><div class="loading">Loading…</div></div></section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   EDIT HERE: two links
+   AV_API = the Avalanche HQ Student API link (same as in avalanche/index.html). Used ONLY to sign in.
+   PP_API = the Passion Project sheet's web app link (see SETUP.md). All project work is saved there.
+   ============================================================ */
+const AV_API = "https://script.google.com/macros/s/AKfycbxDcPBwBXI4-6xRHIJWYJLNxRyDhZLDHHgWo8BN2h6J9cMj9iEkdXGa3UuxRJxcYUd2fw/exec";
+const PP_API = "PASTE_PASSION_PROJECT_EXEC_LINK_HERE";
+const IDLE_MINUTES = 10;   // signs out after this long with no taps (for shared devices)
+
+/* ============================================================
+   EDIT HERE: task menus. g8 / g9 = [what to do, outcome codes]. "all" = same for both grades.
+   ============================================================ */
+const LENS = {
+  ela: { name: 'Language Arts', ico: '✏️', color: 'var(--ela)',
+    intro: 'Everyone researches and presents. Pick ONE extra task:',
+    tasks: [
+      { t: 'Write a piece', g8: ['A descriptive or persuasive paragraph, or a letter or email, about your topic.', 'ELA8 2.4.3'],
+                            g9: ['A 3- to 5-paragraph essay, or a résumé and cover letter for a job connected to your topic.', 'ELA9 2.4.3'] },
+      { t: 'Media analysis', g8: ['Look closely at an ad, highlight video or commercial about your topic. What is it trying to make you think or feel, and how?', 'ELA8 2.3.2, 2.3.3'],
+                             g9: ['Analyze an ad, highlight video or commercial about your topic. Who is it for, and what techniques does it use?', 'ELA9 2.3.3'] },
+      { t: 'Careers look-up', all: ['Find 2 jobs connected to your topic on ALIS (alis.alberta.ca). What do they pay, and what training do they need?', 'ELA 1.1.4'] }
+    ] },
+  math: { name: 'Math', ico: '📊', color: 'var(--math)',
+    intro: 'Use real numbers from your topic. Pick ONE:',
+    tasks: [
+      { t: 'Graph and read data', all: ['Make a bar or line graph of numbers about your topic (stats by season, sales by year). Say what it shows.'], c8: 'MATH8 SP2, SP5', c9: 'MATH9 SP1, SP2, SP5' },
+      { t: 'Averages and comparisons', all: ['Find averages and compare them (points per game, lap times, prices).'], c8: 'MATH8 N7, N10', c9: 'MATH9 N11, SP4' },
+      { t: 'Percents', all: ['Use percents (save percentage, price markup, value lost or gained).'], c8: 'MATH8 N11', c9: 'MATH9 N8, N12' },
+      { t: 'Rates and unit prices', all: ['Work with rates (km/h, fuel use, cost per item, pay per hour).'], c8: 'MATH8 N10', c9: 'MATH9 N10, N13' },
+      { t: 'Measure and convert', all: ['Measure and convert units (mph to km/h, inches to cm, lb to kg).'], c8: 'MATH8 SS2, SS3, SS9', c9: 'MATH9 SS1, SS2, SS3, SS4' },
+      { t: 'Area, perimeter and scale', all: ['Find area or perimeter, or make a scale drawing (a rink, field, garage or car).'], c8: 'MATH8 SS4, SS5', c9: 'MATH9 SS5, SS6, SS17' },
+      { t: 'Angles and shapes', all: ['Find and measure angles and shapes (shot angles, ramps, logos).'], c8: 'MATH8 SS13, SS16', c9: 'MATH9 SS9, SS10, SS16' },
+      { t: 'Patterns and predictions', all: ['Find a pattern in your numbers and predict what comes next (next season, future prices).'], c8: 'MATH8 PR1, PR2, SP3', c9: 'MATH9 PR2, PR3, SP3' },
+      { t: 'Time', all: ['Work with time (a timeline, race times, game clock).'], c8: 'MATH8 SS10, SS11, SS12', c9: 'MATH9 SS11' }
+    ] },
+  social: { name: 'Social Studies', ico: '🌎', color: 'var(--social)',
+    intro: 'Connect your topic to people and society. Pick ONE:',
+    tasks: [
+      { t: 'Money and jobs', all: ['How does your topic create jobs or money in Alberta or Canada?'], c8: 'SOC8 skills: cause and effect', c9: 'SOC9 9.2 economy, quality of life' },
+      { t: 'Advertising', all: ['How is your topic advertised, and why do people buy it?'], c8: 'SOC8 skills: media literacy', c9: 'SOC9 9.2 advertising, consumerism' },
+      { t: 'Rules and rights', all: ['Find a law, rule or rights issue connected to your topic. Who decides, and is it fair?'], c8: 'SOC8 skills: issue analysis', c9: 'SOC9 9.1 laws, Charter' },
+      { t: 'Workers and unions', all: ['Who works in your topic? Look at player or worker unions, strikes or lockouts.'], c8: 'SOC8 skills: perspectives', c9: 'SOC9 9.2 labour unions' },
+      { t: 'Change over time', all: ['Make a timeline showing how your topic changed and why.'], c8: 'SOC8 8.1–8.3 adaptation, contact', c9: 'SOC9 skills: sequence events' },
+      { t: 'Culture and identity', all: ['How does your topic shape or show who a community is?'], c8: 'SOC8 8.1 keeping traditions', c9: 'SOC9 9.1 identity, FNMI rights' },
+      { t: 'Take a side', all: ['Pick a debate in your topic. Give both sides, then defend yours with evidence.'], c8: 'SOC benchmark: issue analysis', c9: 'SOC benchmark: issue analysis' }
+    ] },
+  science: { name: 'Science', ico: '🔬', color: 'var(--science)',
+    intro: 'Pick the row that fits your topic best:',
+    tasks: [
+      { t: 'Machines, vehicles, tools, sports gear', g8: ['Explain how it works as a system of simple machines (gears, levers, a bike, a stick flexing).', 'SCI8 Unit D'], g9: ['Explain how it uses or changes energy (electric cars, batteries, motors).', 'SCI9 Unit D'] },
+      { t: 'Engines, fuels, oils, liquids', g8: ['Explain how fluids behave in it (why motor oil changes with the seasons, hydraulics) and the WHMIS safety symbols.', 'SCI8 Unit A'], g9: ['Explain a chemical change in it (burning fuel, rust).', 'SCI9 Unit B'] },
+      { t: 'Athletes, health, fitness, food', g8: ['Explain how body systems work during the activity (heart, lungs, muscles, digestion).', 'SCI8 Unit B'], g9: ['Explain how food and chemicals affect the body (nutrition, energy drinks).', 'SCI9 Unit C'] },
+      { t: 'Cameras, screens, video games', g8: ['Explain how light, lenses or screens work.', 'SCI8 Unit C'], g9: ['Explain the circuits and electricity inside it, or what happens to e-waste.', 'SCI9 Unit D'] },
+      { t: 'Animals, pets, farming, fishing', g8: ['Explain how water animals adapt, or how water quality affects them.', 'SCI8 Unit E'], g9: ['Explain how traits are passed on, or how breeds were made (artificial selection).', 'SCI9 Unit A'] },
+      { t: 'Environment, outdoors, pollution', g8: ['Explain how your topic affects water and the living things in it.', 'SCI8 Unit E'], g9: ['Explain how your topic affects air or water quality (pH, pollution).', 'SCI9 Unit C'] },
+      { t: 'Space, planes, rockets', g8: ['Explain how flying machines were developed over time.', 'SCI8 Unit D'], g9: ['Explain space technology and everyday things that came from it.', 'SCI9 Unit E'] }
+    ] }
+};
+const OWN = 'My own idea (needs teacher OK)';
+const FORMATS = ['Slides', 'Poster', 'Video', 'Model or build', 'Live demo', 'Other'];
+const STEPS = [
+  { k: 'proposalSent', n: 1, name: 'Pick and pitch', when: 'Week 1' },
+  { k: 'p2', n: 2, name: 'Research', when: 'Week 1' },
+  { k: 'p3', n: 3, name: 'Lens tasks', when: 'Week 2' },
+  { k: 'p4', n: 4, name: 'Build', when: 'Week 3' },
+  { k: 'p5', n: 5, name: 'Present', when: 'Week 3' },
+  { k: 'p6', n: 6, name: 'Reflect', when: 'Week 3' }
+];
+const SCORES = [['sResearch', 'ELA: research'], ['sChoice', 'ELA: choice task'], ['sPresent', 'ELA: presenting'], ['sMath', 'Math'], ['sSocial', 'Social'], ['sScience', 'Science'], ['sProcess', 'Work habits']];
+
+/* ---------- helpers ---------- */
+const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => [...(el || document).querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const day = t => { const d = new Date(t); return t && !isNaN(d) ? d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' }) : ''; };
+const ss = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
+let toastTimer;
+function toast(msg, isErr) {
+  const t = $('#toast'); t.className = isErr ? 'err' : ''; t.textContent = msg;
+  requestAnimationFrame(() => t.classList.add('show'));
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), isErr ? 6000 : 3500);
+}
+function taskText(lens, task, g) {   // "Name: what to do (codes)"
+  const [what, code] = task[g === '9' ? 'g9' : 'g8'] || task.all;
+  const c = code || task[g === '9' ? 'c9' : 'c8'] || '';
+  return { what, code: c, label: task.t + (c ? ' (' + c + ')' : '') };
+}
+
+/* ---------- tabs ---------- */
+function showTab(id) {
+  $$('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.p === id));
+  $$('.panel').forEach(p => p.classList.toggle('on', p.id === id));
+  try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  window.scrollTo({ top: 0 });
+}
+$$('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.p));
+
+/* ---------- Ideas tab: menus by grade ---------- */
+let menuGrade = ss.get('ppGrade') || '8';
+function setMenuGrade(g) {
+  menuGrade = g; ss.set('ppGrade', g);
+  $$('#ideas .seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === g));
+  $('#menus').innerHTML = Object.entries(LENS).map(([k, L]) => `
+    <div class="card lens" style="--c:${L.color}">
+      <h2><span class="ico">${L.ico}</span> ${esc(L.name)}</h2><p class="muted small" style="margin:0 0 6px">${esc(L.intro)}</p>
+      <div class="scroll"><table><tbody>${L.tasks.map(t => { const x = taskText(k, t, g);
+        return `<tr><th style="width:30%">${esc(t.t)}</th><td>${esc(x.what)}</td><td style="width:1%"><span class="code">${esc(x.code)}</span></td></tr>`; }).join('')}
+        <tr><th>${esc(OWN)}</th><td colspan="2" class="muted">Have a better idea? Describe it in your proposal and your teacher will check it.</td></tr>
+      </tbody></table></div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   Sign in (Avalanche HQ nickname + PIN) and talking to the sheets
+   ============================================================ */
+let token = ss.get('avToken'), nicks = null, picked = null, pin = '';
+let ME = null;            // { nickname, round, open, showScores, project }
+let F = {};               // the form values on screen
+let dirty = {}, saveTimer = null, saving = false;
+
+async function post(url, body) {
+  document.body.classList.add('busy');
+  try {
+    const res = await fetch(url, { method: 'POST', body: JSON.stringify(body) });
+    const j = await res.json();
+    if (!j.ok) { const e = new Error(j.error || 'Something went wrong.'); e.code = j.code; throw e; }
+    return j.data;
+  } catch (e) {
+    if (!e.code && e.name === 'TypeError') e.message = 'Could not connect. Check your internet and try again.';
+    throw e;
+  } finally { document.body.classList.remove('busy'); }
+}
+const av = (action, extra) => post(AV_API, Object.assign({ action, token }, extra || {}));
+async function pp(action, extra) {
+  try { return await post(PP_API, Object.assign({ action, token }, extra || {})); }
+  catch (e) { if (e.code === 'signin') { forget(); render(); } throw e; }
+}
+function forget() { token = null; ME = null; F = {}; dirty = {}; ss.set('avToken', null); }
+
+async function start() {
+  setMenuGrade(menuGrade);
+  showTab(['how', 'ideas', 'mine'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'how');
+  if (PP_API.includes('PASTE')) {
+    $('#app').innerHTML = '<div class="card"><h2>Almost ready</h2><p>The project tracker isn\'t connected yet. Your teacher needs to paste the Passion Project link into this page (see SETUP.md).</p></div>';
+    drawWho(); return;
+  }
+  if (token) { try { ME = await pp('load'); } catch (e) { ME = null; } }
+  render();
+}
+
+function drawWho() {
+  $('#who').innerHTML = ME
+    ? `<span>${esc(ME.nickname)}</span><button class="out" onclick="signOut()">Sign out</button>`
+    : `<a class="back" href="../">← Basecamp</a><button onclick="showTab('mine')">Sign in</button>`;
+}
+
+function render() {
+  drawWho();
+  if (!ME) { $('#app').innerHTML = `<div class="card signin" id="signin"><div class="loading">Loading nicknames…</div></div>`; drawSignIn(); return; }
+  F = Object.assign({}, ME.project);
+  const newGrade = !F.grade;
+  if (newGrade) F.grade = menuGrade;
+  drawProject();
+  if (newGrade && ME.open) queue('grade');
+}
+
+async function drawSignIn() {
+  const box = $('#signin'); if (!box) return;
+  if (!picked) {
+    if (!nicks) { try { nicks = await av('nicknames'); } catch (e) { box.innerHTML = '<p class="msg">' + esc(e.message) + '</p>'; return; } }
+    box.innerHTML = `<h2>Sign in</h2><p class="muted" style="margin:0">Use your Avalanche HQ nickname and PIN. Tap your nickname.</p>
+      <div class="nicks">${nicks.map(n => `<button onclick="pickNick('${esc(n.id)}')">${esc(n.nickname)}</button>`).join('')}</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="row between"><h2 style="margin:0">Hi, ${esc(picked.nickname)}!</h2>
+      <button class="btn ghost small" onclick="picked=null;pin='';drawSignIn()">Not you?</button></div>
+    <p class="muted" style="margin:4px 0 0">Type your 4-digit PIN.</p>
+    <div class="dots" id="dots">${[0, 1, 2, 3].map(i => `<i class="${i < pin.length ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="msg" id="pinMsg"></div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button onclick="key('${n}')">${n}</button>`).join('')}
+      <button class="soft" onclick="key('clear')" aria-label="Clear">Clear</button><button onclick="key('0')">0</button>
+      <button class="soft" onclick="key('back')" aria-label="Delete">⌫</button></div>`;
+}
+function pickNick(id) { picked = nicks.find(n => String(n.id) === String(id)); pin = ''; drawSignIn(); }
+function key(k) {
+  if (!picked || document.body.classList.contains('busy')) return;
+  if (k === 'back') pin = pin.slice(0, -1); else if (k === 'clear') pin = ''; else if (pin.length < 4) pin += k;
+  $$('#dots i').forEach((d, i) => d.classList.toggle('on', i < pin.length));
+  if (pin.length === 4) tryPin();
+}
+async function tryPin() {
+  try {
+    const r = await av('login', { studentId: picked.id, pin });
+    token = r.token; ss.set('avToken', token); picked = null; pin = '';
+    ME = await pp('load');
+    render(); toast('Welcome, ' + ME.nickname + '!');
+  } catch (e) {
+    pin = '';
+    const m = $('#pinMsg'); if (m) m.textContent = e.message;
+    const d = $('#dots'); if (d) { d.querySelectorAll('i').forEach(i => i.classList.remove('on')); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
+    if (e.code === 'locked') setTimeout(() => { picked = null; drawSignIn(); }, 2500);
+    if (token && !ME) render();
+  }
+}
+document.addEventListener('keydown', e => {
+  if (!picked || !$('#dots')) return;
+  if (/^\d$/.test(e.key)) key(e.key); else if (e.key === 'Backspace') key('back');
+});
+async function signOut(quiet) {
+  await flush();
+  const t = token; forget(); picked = null; pin = '';
+  try { if (t) fetch(AV_API, { method: 'POST', body: JSON.stringify({ action: 'logout', token: t }) }); } catch (e) {}
+  render(); if (!quiet) toast('Signed out. Your work is saved.');
+}
+let idleTimer;
+function poke() { clearTimeout(idleTimer); idleTimer = setTimeout(() => { if (token) { signOut(true); toast('Signed out after ' + IDLE_MINUTES + ' quiet minutes. Your work is saved.'); } }, IDLE_MINUTES * 60000); }
+['click', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, poke, { passive: true }));
+poke();
+
+/* ============================================================
+   My project
+   ============================================================ */
+const lensOK = l => F[l + 'OK'] === true || F[l + 'OK'] === 'TRUE';
+function field(k, label, hint, kind, extra) {
+  const v = esc(F[k] || ''), dis = ME.open ? '' : 'disabled';
+  const input = kind === 'area' ? `<textarea id="f-${k}" data-k="${k}" ${dis} ${extra || ''}>${v}</textarea>`
+    : `<input id="f-${k}" type="${kind || 'text'}" data-k="${k}" value="${v}" ${dis} ${extra || ''}>`;
+  return `<label class="f" for="f-${k}">${esc(label)}${hint ? `<span class="hint">${esc(hint)}</span>` : ''}</label>${input}`;
+}
+function lensBox(l) {
+  const L = LENS[l], g = F.grade || '8', cur = F[l] || '';
+  const opts = L.tasks.map(t => taskText(l, t, g));
+  const chosen = opts.find(o => cur === o.label) || (cur.startsWith(OWN) ? { label: OWN, what: 'Describe your idea below. Your teacher will check it.' } : null);
+  const status = !cur ? '' : lensOK(l) ? '<span class="pill ok">✓ Teacher OK</span>' : '<span class="pill wait">Waiting for teacher OK</span>';
+  return `<div class="lensbox" style="--c:${L.color}">
+    <div class="row between"><strong>${L.ico} ${esc(L.name)}</strong>${status}</div>
+    <select data-k="${l}" data-lens="${l}" aria-label="${esc(L.name)} task" ${ME.open ? '' : 'disabled'}>
+      <option value="">Choose a task…</option>
+      ${opts.map(o => `<option value="${esc(o.label)}" ${cur === o.label ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
+      <option value="${esc(OWN)}" ${cur.startsWith(OWN) ? 'selected' : ''}>${esc(OWN)}</option>
+    </select>
+    ${chosen ? `<p class="desc">${esc(chosen.what)}</p>` : ''}
+    ${field(l + 'Plan', 'My plan for this task', 'What exactly will you do for YOUR topic?', 'area', 'style="min-height:60px"')}
+  </div>`;
+}
+function stepDone(k) { return !!F[k]; }
+function markBtn(k, label) {
+  if (!ME.open) return '';
+  return stepDone(k)
+    ? `<span class="pill ok">✓ Done ${esc(day(F[k]))}</span> <button class="btn ghost small" onclick="markStep('${k}',false)">Undo</button>`
+    : `<button class="btn" onclick="markStep('${k}',true)">${esc(label)}</button>`;
+}
+function drawProject() {
+  const sent = stepDone('proposalSent');
+  const allOK = ['ela', 'math', 'social', 'science'].every(lensOK);
+  const fmt = F.format || '';
+  $('#app').innerHTML = `
+    <div class="card">
+      <div class="row between"><div><h2 style="margin:0">${esc(F.topic || 'My passion project')}</h2>
+        <span class="muted small">${esc(ME.round)} · ${esc(ME.nickname)}${F.grade ? ' · Grade ' + esc(F.grade) : ''}</span></div>
+        <span class="saved" id="saved">${ME.open ? 'Saves as you type' : 'Locked by your teacher'}</span></div>
+      <div class="steps">${STEPS.map(s => `<a href="#step${s.n}" class="${stepDone(s.k) ? 'done' : ''}">${stepDone(s.k) ? '✓' : s.n}. ${esc(s.name)}<small>${stepDone(s.k) ? 'Done ' + esc(day(F[s.k])) : s.when}</small></a>`).join('')}</div>
+    </div>
+    ${F.teacherNote ? `<div class="card note"><strong>Note from your teacher:</strong> ${esc(F.teacherNote)}</div>` : ''}
+    ${ME.showScores && SCORES.some(([k]) => F[k]) ? `<div class="card"><h2>My marks</h2><table><tbody>${SCORES.map(([k, n]) => `<tr><th>${esc(n)}</th><td>${F[k] ? esc(F[k]) + ' / 4' : '<span class="muted">Not marked yet</span>'}</td></tr>`).join('')}</tbody></table>
+      <p class="small muted" style="margin:6px 0 0">3 means you met the goal. See "How it works" for what each level looks like.</p></div>` : ''}
+
+    <div class="card stepcard ${sent ? 'done' : ''}" id="step1">
+      <h2><span class="n">${sent ? '✓' : 1}</span>Pick and pitch</h2>
+      <p class="muted small" style="margin:0">Fill this in, then send it to your teacher. You can still change it after.</p>
+      <label class="f">My grade</label>
+      <div class="seg" role="group" aria-label="My grade">${['8', '9'].map(g => `<button type="button" data-grade="${g}" aria-pressed="${F.grade === g}" ${ME.open ? '' : 'disabled'}>Grade ${g}</button>`).join('')}</div>
+      ${field('topic', 'My topic', 'e.g. Connor McDavid, 1960s muscle cars, Minecraft')}
+      ${field('question', 'My big question', "Something you really want to find out. It can't be answered with one Google search.", 'area', 'style="min-height:54px"')}
+      ${field('why', 'Why I chose this topic', '', 'area', 'style="min-height:54px"')}
+      ${field('know', 'What I already know', '', 'area')}
+      ${field('need', 'What I need to find out', 'Use who, what, where, when, why and how.', 'area')}
+      ${field('sources', 'Where I will look', 'At least 3: websites, books, videos, or a person you could interview.', 'area')}
+      <h3>My four lenses</h3>
+      <p class="muted small" style="margin:0">Pick one task for each. Not sure? Look at the <a href="#ideas" onclick="showTab('ideas')">Ideas &amp; tasks</a> tab.</p>
+      ${['ela', 'math', 'social', 'science'].map(lensBox).join('')}
+      <label class="f" for="f-formatSel">How I will present</label>
+      <select id="f-formatSel" ${ME.open ? '' : 'disabled'}><option value="">Choose…</option>${FORMATS.map(o => `<option ${fmt === o || (o === 'Other' && fmt && !FORMATS.includes(fmt)) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>
+      <div id="otherFmt" style="${fmt && !FORMATS.includes(fmt) || fmt === 'Other' ? '' : 'display:none'}">${field('formatOther', 'Describe it', '', 'text')}</div>
+      ${field('help', 'What I might need help with', '', 'area', 'style="min-height:54px"')}
+      <div class="row" style="margin-top:14px">${sent
+        ? `<span class="pill ok">✓ Sent ${esc(day(F.proposalSent))}</span><span class="small muted">${allOK ? 'Your teacher OK\'d all four tasks.' : 'Your teacher will OK each task. Changing a task means it needs a new OK.'}</span>`
+        : ME.open ? `<button class="btn gold" onclick="sendProposal()">Send my proposal to my teacher</button>` : ''}</div>
+    </div>
+
+    <div class="card stepcard ${stepDone('p2') ? 'done' : ''}" id="step2">
+      <h2><span class="n">${stepDone('p2') ? '✓' : 2}</span>Research</h2>
+      <ul class="tips small"><li>Find at least 3 sources. Put your notes in your own words.</li>
+        <li>Is each source trustworthy? Who made it? Is it recent? Is it fact or opinion?</li></ul>
+      ${field('research', 'Sources I found', 'One per line: the title or link, and one word: trustworthy, not sure, or opinion.', 'area', 'style="min-height:100px"')}
+      <div class="row" style="margin-top:12px">${markBtn('p2', 'My research is done')}</div>
+    </div>
+
+    <div class="card stepcard ${stepDone('p3') ? 'done' : ''}" id="step3">
+      <h2><span class="n">${stepDone('p3') ? '✓' : 3}</span>Lens tasks</h2>
+      <p class="muted small" style="margin:0">Do your four tasks. Keep your work in one Google Doc or Slides so you can link it in step 4.</p>
+      <ul class="tips">${['ela', 'math', 'social', 'science'].map(l => `<li>${LENS[l].ico} <strong>${esc(LENS[l].name)}:</strong> ${F[l] ? esc(F[l]) : '<span class="muted">not chosen yet</span>'} ${F[l] ? (lensOK(l) ? '<span class="pill ok">OK</span>' : '<span class="pill wait">waiting</span>') : ''}</li>`).join('')}</ul>
+      <div class="row" style="margin-top:12px">${markBtn('p3', 'All four tasks are done')}</div>
+    </div>
+
+    <div class="card stepcard ${stepDone('p4') ? 'done' : ''}" id="step4">
+      <h2><span class="n">${stepDone('p4') ? '✓' : 4}</span>Build</h2>
+      <p class="muted small" style="margin:0">Make your presentation. Show it to a partner and fix one thing they suggest.</p>
+      ${field('workLink', 'Link to my work', 'Paste the share link to your Slides, Doc or video. Set sharing so your teacher can view it.', 'url', 'placeholder="https://docs.google.com/..."')}
+      ${F.workLink && /^https?:\/\//.test(F.workLink) ? `<p class="small" style="margin:6px 0 0"><a href="${esc(F.workLink)}" target="_blank" rel="noopener">Open my work ↗</a></p>` : ''}
+      <div class="row" style="margin-top:12px">${markBtn('p4', 'My presentation is ready')}</div>
+    </div>
+
+    <div class="card stepcard ${stepDone('p5') ? 'done' : ''}" id="step5">
+      <h2><span class="n">${stepDone('p5') ? '✓' : 5}</span>Present</h2>
+      <ul class="tips small"><li>Talk for 3 to 5 minutes. Look at your audience.</li><li>Use your visuals to explain, not just to read from.</li><li>Answer 2 questions at the end.</li></ul>
+      <div class="row" style="margin-top:12px">${markBtn('p5', 'I presented')}</div>
+    </div>
+
+    <div class="card stepcard ${stepDone('p6') ? 'done' : ''}" id="step6">
+      <h2><span class="n">${stepDone('p6') ? '✓' : 6}</span>Reflect</h2>
+      ${field('learned', 'What is the most interesting thing I learned?', '', 'area')}
+      ${field('proud', 'What am I proudest of?', '', 'area')}
+      ${field('change', 'What would I do differently next time?', '', 'area')}
+      <label class="f" for="f-selfScore">How would I mark my whole project? <span class="hint">1 Beginning · 2 Developing · 3 Meeting · 4 Exceeding</span></label>
+      <select id="f-selfScore" data-k="selfScore" ${ME.open ? '' : 'disabled'}><option value="">Choose…</option>${['1', '2', '3', '4'].map(n => `<option ${String(F.selfScore) === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <div class="row" style="margin-top:12px">${markBtn('p6', 'My reflection is done')}</div>
+    </div>`;
+  wire();
+}
+
+/* ---------- form wiring and saving ---------- */
+function wire() {
+  $$('#app [data-k]').forEach(el => {
+    const ev = el.tagName === 'SELECT' ? 'change' : 'input';
+    el.addEventListener(ev, () => {
+      const k = el.dataset.k;
+      F[k] = el.value; queue(k);
+      if (el.dataset.lens) drawProjectKeepScroll();   // show the task description and new status
+    });
+  });
+  $$('#app [data-grade]').forEach(b => b.onclick = () => {
+    const g = b.dataset.grade; if (g === F.grade) return;
+    // keep the same tasks, swap to this grade's version and codes
+    ['ela', 'math', 'social', 'science'].forEach(l => {
+      const t = LENS[l].tasks.find(t => taskText(l, t, F.grade).label === F[l]);
+      if (t) { F[l] = taskText(l, t, g).label; queue(l); }
+    });
+    F.grade = g; queue('grade'); drawProjectKeepScroll();
+  });
+  const fs = $('#f-formatSel');
+  if (fs) fs.onchange = () => {
+    const v = fs.value; $('#otherFmt').style.display = v === 'Other' ? '' : 'none';
+    if (v === 'Other') { F.format = F.formatOther || 'Other'; } else F.format = v;
+    queue('format');
+  };
+  const fo = $('#f-formatOther');
+  if (fo) { fo.value = F.format && !FORMATS.includes(F.format) ? F.format : ''; fo.removeAttribute('data-k');
+    fo.oninput = () => { F.format = fo.value.trim() || 'Other'; queue('format'); }; }
+}
+function drawProjectKeepScroll() { const y = window.scrollY, id = document.activeElement && document.activeElement.id; drawProject(); window.scrollTo(0, y); if (id && $('#' + id)) $('#' + id).focus(); }
+function queue(k) {
+  if (k === 'formatOther') return;
+  dirty[k] = true; setSaved('Saving…');
+  clearTimeout(saveTimer); saveTimer = setTimeout(flush, 1500);
+}
+function setSaved(t) { const s = $('#saved'); if (s) s.textContent = t; }
+async function flush() {
+  clearTimeout(saveTimer);
+  const keys = Object.keys(dirty); if (!keys.length || !ME) return;
+  if (saving) { saveTimer = setTimeout(flush, 800); return; }
+  const fields = {}; keys.forEach(k => fields[k] = F[k] == null ? '' : F[k]); dirty = {};
+  saving = true;
+  try {
+    const r = await pp('save', { fields });
+    // keep what's on screen (they may have kept typing); take teacher fields and dates from the sheet
+    ['elaOK', 'mathOK', 'socialOK', 'scienceOK', 'teacherNote', 'updated'].forEach(k => F[k] = r.project[k]);
+    ME = Object.assign(ME, { open: r.open, showScores: r.showScores });
+    setSaved('Saved ✓');
+    if (keys.some(k => ['ela', 'math', 'social', 'science'].includes(k) || /Plan$/.test(k))) refreshStatus();
+  } catch (e) {
+    keys.forEach(k => dirty[k] = true);
+    setSaved('Not saved yet'); toast(e.message, true);
+  } finally { saving = false; }
+}
+function refreshStatus() {   // update OK pills without redrawing the form under their cursor
+  ['ela', 'math', 'social', 'science'].forEach(l => {
+    const box = $(`select[data-lens="${l}"]`); if (!box) return;
+    const head = box.parentNode.querySelector('.row .pill'); if (!head || !F[l]) return;
+    head.className = 'pill ' + (lensOK(l) ? 'ok' : 'wait'); head.textContent = lensOK(l) ? '✓ Teacher OK' : 'Waiting for teacher OK';
+  });
+}
+async function sendProposal() {
+  await flush();
+  const fields = {};
+  ['grade', 'topic', 'question', 'why', 'know', 'need', 'sources', 'ela', 'elaPlan', 'math', 'mathPlan', 'social', 'socialPlan', 'science', 'sciencePlan', 'format', 'help']
+    .forEach(k => fields[k] = F[k] == null ? '' : F[k]);
+  try { ME = await pp('sendProposal', { fields }); F = Object.assign({}, ME.project); drawProject(); toast('Sent! Your teacher will check your tasks.'); }
+  catch (e) { toast(e.message, true); }
+}
+async function markStep(k, done) {
+  await flush();
+  try { ME = await pp('phase', { phase: k, done }); F = Object.assign({}, ME.project); drawProjectKeepScroll(); toast(done ? 'Nice work! Step done.' : 'Marked not done.'); }
+  catch (e) { toast(e.message, true); }
+}
+window.addEventListener('beforeunload', e => { if (Object.keys(dirty).length) { flush(); e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+
+start();
+</script>
+<script src="../assets/fontpick.js"></script>
+</body>
+</html>
