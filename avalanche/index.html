@@ -127,6 +127,37 @@
   .invest .move input{flex:1;width:0;min-width:56px}
   .invest .move .btn{white-space:nowrap;padding:9px 13px}
   .spark{width:100%;height:46px;display:block;margin:8px 0 2px}
+  .invtabs{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;margin:0 0 12px;max-width:100%}
+  .invtabs button{border:0;background:var(--card);color:var(--ink);font-weight:700;padding:8px 16px;cursor:pointer}
+  .invtabs button span{display:inline-block;min-width:1.5em;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--paper);font-size:.85em}
+  .invtabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+  .invtabs button[aria-selected="true"] span{background:rgba(255,255,255,.2)}
+  .board{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 2px 0 var(--line)}
+  .board[data-tab="stock"] .brow[data-kind="fund"],.board[data-tab="fund"] .brow[data-kind="stock"]{display:none}
+  .brow{display:grid;grid-template-columns:minmax(0,1fr) 120px 120px 90px 88px;gap:6px 14px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+  .brow.bhead{border-top:0;background:var(--paper);font-size:.85rem;color:var(--muted);font-weight:700;padding:8px 14px}
+  .bname strong{font-family:Bitter,Georgia,serif;font-size:1.05rem}
+  .bdesc{margin:4px 0 0}
+  .brow .mix{margin:6px 0 0}
+  .btrend .spark{height:36px;margin:0}
+  .bbal strong{font:800 1.25rem Bitter,serif}
+  .brow .lbl{display:none}
+  .brow .move{grid-column:1/-1;display:none;gap:8px;background:#fbf0d4;border:1px solid #ecd08a;border-radius:10px;padding:10px;margin:2px 0 0;flex-wrap:wrap}
+  .brow.open{background:#fffaf0}
+  .brow.open .move{display:flex}
+  .brow .move input{flex:1 1 90px;width:0;min-width:70px}
+  .brow .move .btn{white-space:nowrap}
+  @media (max-width:720px){
+    .brow.bhead{display:none}
+    .brow{grid-template-columns:1fr auto;gap:6px 10px}
+    .bname{grid-column:1/-1}
+    .btrend{grid-column:1/-1}
+    .brow .lbl{display:inline}
+    .bbal{justify-self:end;text-align:right}
+    .bbtn{grid-column:1/-1}
+    .bbtn .btn{width:100%}
+    .btrend .spark{height:30px}
+  }
   .exp.done{opacity:.7}
   .vocab dt{font-weight:700;margin-top:8px}
   .vocab dd{margin:0;color:var(--muted)}
@@ -321,24 +352,36 @@ function render() {
       <p class="muted" style="margin:0">Move your ${C} into a local investment. Every Monday, Wednesday and Friday morning each one changes in value. You decide how much to put in and when to take it out.</p>
     </div>
     ${on ? '' : `<div class="card tease"><span>Sign in to see your balances and invest.</span>${needSignIn('invest')}</div>`}
-    <div class="grid">${V.accounts.map(i => `
-      <div class="card invest">
-        <div class="row between"><strong>${esc(i.name)}</strong><span class="pill ${esc(String(i.risk).toLowerCase())}">${esc(i.risk)} risk</span></div>
-        <p class="small muted" style="margin:6px 0">${esc(i.description)}</p>
-        ${i.mix && i.mix.length ? `<div class="mix" aria-label="What's inside"><div class="bar">${i.mix.map((m, k) => `<span style="width:${Number(m.pct)}%" class="c${k % 4}"></span>`).join('')}</div>
-          <div class="small">${i.mix.map((m, k) => `<span class="key"><i class="c${k % 4}"></i>${esc(m.name)} ${fmt(m.pct)}%</span>`).join('')}</div></div>` : ''}
-        ${spark(i.history)}
-        <div class="small">Last update: ${i.last == null ? '<span class="muted">no change yet</span>' : `<span class="${i.last >= 0 ? 'up' : 'down'}">${pct(i.last)}</span>`}
-          · <span class="muted">${i.minWeekly === i.maxWeekly ? 'steady ' + pct(i.minWeekly) + ' each time' : 'usually ' + pct(i.minWeekly) + ' to ' + pct(i.maxWeekly)}</span></div>
-        ${on ? `
-        <div style="margin-top:10px"><span class="muted small">Your balance</span><div class="big" style="font-size:1.8rem">${fmt(i.balance)}</div></div>
-        <div class="move">
-          <label class="sr" for="amt-${esc(i.id)}">Amount</label>
-          <input type="number" min="0" step="1" inputmode="decimal" id="amt-${esc(i.id)}" placeholder="0">
-          <button class="btn" onclick="move('${esc(i.id)}','in')">Put in</button>
-          <button class="btn ghost" onclick="move('${esc(i.id)}','out')" ${i.balance > 0 ? '' : 'disabled'}>Take out</button>
-        </div>` : ''}
-      </div>`).join('')}</div>
+    ${(() => {
+      const kind = i => (i.mix && i.mix.length) || /\b(GIC|ETF|fund)\b/i.test(i.name) || i.id === 'SAV' ? 'fund' : 'stock';
+      const nS = V.accounts.filter(i => kind(i) === 'stock').length, nF = V.accounts.length - nS;
+      const tab = INV.tab === 'fund' && nF ? 'fund' : nS ? 'stock' : 'fund';
+      return `<div class="invtabs" role="tablist" aria-label="Kind of investment">
+        <button role="tab" aria-selected="${tab === 'stock'}" onclick="invTab('stock')">Stocks <span>${nS}</span></button>
+        <button role="tab" aria-selected="${tab === 'fund'}" onclick="invTab('fund')">Funds and GIC <span>${nF}</span></button></div>
+      <div class="board" data-tab="${tab}">
+        <div class="brow bhead" aria-hidden="true"><span>Investment</span><span>Trend</span><span>Last update</span>${on ? '<span>You have</span><span></span>' : ''}</div>
+        ${V.accounts.map(i => `
+        <div class="brow ${INV.open[i.id] ? 'open' : ''}" data-kind="${kind(i)}" id="inv-${esc(i.id)}">
+          <div class="bname"><strong>${esc(i.name)}</strong> <span class="pill ${esc(String(i.risk).toLowerCase())}">${esc(i.risk)} risk</span>
+            <p class="small muted bdesc">${esc(i.description)}</p>
+            ${i.mix && i.mix.length ? `<div class="mix" aria-label="What's inside"><div class="bar">${i.mix.map((m, k) => `<span style="width:${Number(m.pct)}%" class="c${k % 4}"></span>`).join('')}</div>
+              <div class="small">${i.mix.map((m, k) => `<span class="key"><i class="c${k % 4}"></i>${esc(m.name)} ${fmt(m.pct)}%</span>`).join('')}</div></div>` : ''}
+          </div>
+          <div class="btrend">${spark(i.history)}</div>
+          <div class="blast small"><span class="lbl">Last update </span>${i.last == null ? '<span class="muted">no change yet</span>' : `<span class="${i.last >= 0 ? 'up' : 'down'}">${pct(i.last)}</span>`}
+            <div class="muted">${i.minWeekly === i.maxWeekly ? 'steady ' + pct(i.minWeekly) : 'usually ' + pct(i.minWeekly) + ' to ' + pct(i.maxWeekly)}</div></div>
+          ${on ? `<div class="bbal"><span class="lbl small muted">You have </span><strong>${fmt(i.balance)}</strong></div>
+          <div class="bbtn"><button class="btn" aria-expanded="${!!INV.open[i.id]}" aria-controls="mv-${esc(i.id)}" onclick="invOpen('${esc(i.id)}')">${INV.open[i.id] ? 'Close' : 'Invest'}</button></div>
+          <div class="move" id="mv-${esc(i.id)}">
+            <label class="sr" for="amt-${esc(i.id)}">Amount</label>
+            <input type="number" min="0" step="1" inputmode="decimal" id="amt-${esc(i.id)}" placeholder="0">
+            <button class="btn" onclick="move('${esc(i.id)}','in')">Put in</button>
+            <button class="btn ghost" onclick="move('${esc(i.id)}','out')" ${i.balance > 0 ? '' : 'disabled'}>Take out</button>
+          </div>` : ''}
+        </div>`).join('')}
+      </div>`;
+    })()}
     <div class="card vocab" style="margin-top:14px">
       <h3 style="margin:0">Investing words</h3>
       <dl>
@@ -493,6 +536,20 @@ function label(t) {
 function groups(items) {
   const g = {}; items.forEach(i => (g[i.category || 'Other'] = g[i.category || 'Other'] || []).push(i));
   return Object.entries(g);
+}
+// Investments page: Stocks / Funds tabs and which rows are open (kept across redraws).
+const INV = { tab: (() => { try { return localStorage.getItem('av-invtab') || 'stock'; } catch (e) { return 'stock'; } })(), open: {} };
+function invTab(t) {
+  INV.tab = t; try { localStorage.setItem('av-invtab', t); } catch (e) {}
+  const b = document.querySelector('#invest .board'); if (b) b.dataset.tab = t;
+  document.querySelectorAll('#invest .invtabs button').forEach((x, k) => x.setAttribute('aria-selected', String((k === 0) === (t === 'stock'))));
+}
+function invOpen(id) {
+  INV.open[id] = !INV.open[id];
+  const r = document.getElementById('inv-' + id); if (!r) return;
+  r.classList.toggle('open', INV.open[id]);
+  const b = r.querySelector('.bbtn .btn'); b.textContent = INV.open[id] ? 'Close' : 'Invest'; b.setAttribute('aria-expanded', String(INV.open[id]));
+  if (INV.open[id]) r.querySelector('input').focus();
 }
 function spark(hist) {
   if (!hist.length) return '<div class="small muted" style="margin:8px 0">The chart starts after the first market update.</div>';
