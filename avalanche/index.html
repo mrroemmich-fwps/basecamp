@@ -138,6 +138,7 @@
   .brow.bhead{border-top:0;background:var(--paper);font-size:.85rem;color:var(--muted);font-weight:700;padding:8px 14px}
   .bname strong{font-family:Bitter,Georgia,serif;font-size:1.05rem}
   .bdesc{margin:4px 0 0}
+  .tick{display:inline-block;font:700 .78rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;background:var(--ink);color:#fff;border-radius:6px;padding:2px 7px;vertical-align:2px}
   .brow .mix{margin:6px 0 0}
   .btrend .spark{height:36px;margin:0}
   .bbal strong{font:800 1.25rem Bitter,serif}
@@ -363,7 +364,7 @@ function render() {
         <div class="brow bhead" aria-hidden="true"><span>Investment</span><span>Trend</span><span>Last update</span>${on ? '<span>You have</span><span></span>' : ''}</div>
         ${V.accounts.map(i => `
         <div class="brow ${INV.open[i.id] ? 'open' : ''}" data-kind="${kind(i)}" id="inv-${esc(i.id)}">
-          <div class="bname"><strong>${esc(i.name)}</strong> <span class="pill ${esc(String(i.risk).toLowerCase())}">${esc(i.risk)} risk</span>
+          <div class="bname"><span class="tick" title="Ticker code">${esc(i.id)}</span> <strong>${esc(i.name)}</strong> <span class="pill ${esc(String(i.risk).toLowerCase())}">${esc(i.risk)} risk</span>
             <p class="small muted bdesc">${esc(i.description)}</p>
             ${i.mix && i.mix.length ? `<div class="mix" aria-label="What's inside"><div class="bar">${i.mix.map((m, k) => `<span style="width:${Number(m.pct)}%" class="c${k % 4}"></span>`).join('')}</div>
               <div class="small">${i.mix.map((m, k) => `<span class="key"><i class="c${k % 4}"></i>${esc(m.name)} ${fmt(m.pct)}%</span>`).join('')}</div></div>` : ''}
