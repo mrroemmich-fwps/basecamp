@@ -64,7 +64,7 @@ SHELL = '''<!doctype html>
       <p>{tagline}</p>
     </div>
   </div>
-
+{banner}
   <nav class="units" id="units" aria-label="Units"></nav>
 
 {units_html}
@@ -229,11 +229,16 @@ def build(spec):
             extra_js += '<script src="../assets/path-{0}.js"></script>\n<script src="../assets/path.js"></script>\n'.format(spec['practice'])
     page_cheat = '<div id="cheat" class="cheat">%s</div>' % open(os.path.join(B, spec['cheat'])).read() if spec.get('cheat') else ''
     html = SHELL.format(title=spec['title'], grade=spec['grade'], subject=spec['subject'], tagline=spec['tagline'], nav=NAV,
-                        units_html=units_html, cheat=page_cheat + unit_cheats, extra_js=extra_js, current=spec['current'], units_js=units_js)
+                        units_html=units_html, banner=spec.get('banner', ''), cheat=page_cheat + unit_cheats, extra_js=extra_js, current=spec['current'], units_js=units_js)
     os.makedirs(os.path.join(SITE, spec['folder']), exist_ok=True)
     open(os.path.join(SITE, spec['folder'], 'index.html'), 'w').write(html)
     print('built', spec['folder'], len(html))
 
+WORD_STUDIO = ('  <div class="card wsLink" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px">\n'
+    '    <span aria-hidden="true" style="font-size:34px">🔤</span>\n'
+    '    <div style="flex:1;min-width:220px"><strong>Word Studio</strong> · spelling and word study practice<br>'
+    '<span class="hint">Pick your colour level and a word sort. Build the Word, then Which Word Fits?, then Read a Story. Sign in with your Avalanche HQ nickname and PIN.</span></div>\n'
+    '    <a class="btn gold" href="../wordstudio/">Open Word Studio →</a>\n  </div>\n')
 PAGES = {
   'math8': dict(folder='math8', grade=8, subject='Mathematics', title='Grade 8 Math',
     tagline='Numbers, money, measuring and data, all in everyday situations at home, at work and in the community.',
@@ -256,11 +261,11 @@ PAGES = {
   'la8': dict(folder='la8', grade=8, subject='Language Arts', title='Grade 8 Language Arts',
     tagline='Reading, writing, viewing and speaking for school, home and the workplace.',
     units=['Identity & Belonging', 'Workplace Writing', 'Stories & Scripts', 'Media Literacy', 'Persuasion & PSAs', 'My Career Portfolio'],
-    open=[1, 2], current=2, unit_files=['la8-unit%d.html' % n for n in range(1, 7)], cheat=None, practice='la8'),
+    open=[1, 2], current=2, unit_files=['la8-unit%d.html' % n for n in range(1, 7)], cheat=None, practice='la8', banner=WORD_STUDIO),
   'la9': dict(folder='la9', grade=9, subject='Language Arts', title='Grade 9 Language Arts',
     tagline='Stories, essays, media and interviews: communicating with confidence for high school and the job site.',
     units=['Identity & Belonging', 'Résumés, Cover Letters & Interviews', 'Novel vs Film', 'Media & Bias', 'Persuasive Essays & PSAs', 'My Transition Plan'],
-    open=[1, 2], current=2, unit_files=['la9-unit%d.html' % n for n in range(1, 7)], cheat=None, practice='la9'),
+    open=[1, 2], current=2, unit_files=['la9-unit%d.html' % n for n in range(1, 7)], cheat=None, practice='la9', banner=WORD_STUDIO),
   'social8': dict(folder='social8', grade=8, subject='Social Studies', title='Grade 8 Social Studies',
     tagline='How worldviews shape societies, and what happens when different worldviews meet.',
     units=['Worldviews & Identity', 'Japan: Isolation & Adaptation', 'The Renaissance', 'The Aztecs & Spain', 'Worldviews Today'],
