@@ -14,6 +14,11 @@ dialog{border:1px solid var(--line);border-radius:24px;padding:28px;max-width:42
 .linkbtn{background:none;border:0;box-shadow:none;padding:4px 0;color:var(--teal);text-decoration:underline;font-weight:650;font-size:16px}.linkbtn:hover{transform:none}
 .wsLevels{margin:-6px 0 12px}
 #wsToast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#23695f;color:#fff;padding:12px 20px;border-radius:14px;box-shadow:0 6px 18px #0003;font-weight:650;z-index:50;max-width:calc(100% - 32px);text-align:center}
+.wsTrail{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0 8px}
+.wsTrailCard{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:#fff;border:1px solid #cad9d4;border-radius:14px;padding:14px}
+.wsTrailCard strong{font-size:19px;line-height:1.3}.wsTrailCard button{margin-top:4px;padding:8px 16px;font-size:16px}
+.wsTrailLabel{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#627376}
+
 </style></head><body><main class="wrap"><header><div class="brand"><span>w</span>Word Studio</div><span class="small muted">Read it. Build it. Know it.</span><button id="soundToggle" class="quiet" aria-pressed="true" aria-label="Victory sound on">♫ Sound on</button><a class="quiet bcBack" href="../">← Basecamp</a><button id="homeBtn" class="quiet" hidden>← Home</button></header>
 <section id="home"><div class="card homegrid"><div><div class="eyebrow">Your words. Your practice.</div><h1>Build a little<br>brilliance.</h1><p class="muted">Sign in, choose a word sort, then choose your activity.</p><div id="wsSign" class="wsSign"></div><select id="studentName" hidden aria-hidden="true" tabindex="-1"></select><p id="studentProfileStatus" class="srOnly" role="status"></p><h2 class="colourMenuHeading" id="wsSortHeading">Choose a word sort</h2><p class="small muted wsLevels">Red is the start of the trail and blue is the summit. Pick the colour your teacher gave you, or start where it feels just right.</p><select id="setSelect" hidden aria-hidden="true" tabindex="-1"></select><div id="studentColourMenus" class="studentColourMenus"></div><p id="selectedSortName" class="selectedSortName"></p><div id="categories" class="chips"></div><p id="noSetsMessage" role="status" hidden>Sign in to see your word sorts.</p><button id="startBtn" class="primary" hidden>Choose an activity →</button></div><div class="homeArt" aria-hidden="true"><div class="pic">🏀</div><div class="letters">s w i s h</div><p>Swish! That answer<br>went straight in.</p></div></div>
 </section>
@@ -52,14 +57,14 @@ function parseSortAccess(raw){const ids=JSON.parse(raw);if(!Array.isArray(ids)||
 let allowedSortIds=null,accessLoadError=false;
 const sortAccessParams=new URLSearchParams(location.hash.slice(1));if(sortAccessParams.has('sorts')){try{allowedSortIds=parseSortAccess(sortAccessParams.get('sorts'))}catch(e){allowedSortIds=new Set();accessLoadError=true}}else{let savedAccess=null;try{savedAccess=localStorage.getItem(SORT_ACCESS_STORE)}catch(e){}if(savedAccess!==null){try{allowedSortIds=parseSortAccess(savedAccess)}catch(e){allowedSortIds=new Set();accessLoadError=true}}}
 function sortIsVisible(id){return allowedSortIds===null||allowedSortIds.has(id)}
-function orderedWordSets(){const colours=['RED','YELLOW','ORANGE','BLUE'];const rank=s=>{const i=colours.indexOf(s.title.split(':')[0].trim().toUpperCase());return i<0?colours.length:i};return sets.slice().sort((a,b)=>rank(a)-rank(b))}
+const TRAIL=["red-short-vowels-easy-cvc", "red-short-e-i-o-u", "red-ad-ed-ab-ob", "red-ag-og-ig-ug-eg", "red-ill-ell-all", "red-ack-ick-ock-uck", "red-short-a-i-e-initial-digraphs", "letter-name-book1-sort33", "red-short-vowels-final-digraphs", "red-short-a-i-initial-blends", "red-short-e-o-u-initial-blends", "red-short-vowels-final-sk-st-sp", "red-short-vowels-final-ft-pt-lf-lp-lt", "short-a-long-a-a-e-ai", "yellow-short-long-a-ay", "yellow-short-long-e-ee-ea", "yellow-e-ea-ee-sound-contrast", "yellow-short-long-i-igh-y", "short-o-long-o-o-e-oa", "yellow-long-o-ow-oe", "short-u-long-u-u-e-ui-oo", "yellow-short-long-u-ew-ue", "yellow-ie-ei-vowel-sounds", "yellow-ar-are-air", "er-ear-eer", "yellow-ir-ire", "yellow-or-ore-oar-our", "yellow-ur-ure-ur-e", "orange-plural-endings-s-es", "orange-unusual-plurals", "orange-irregular-verbs-present-past", "adding-ing-double-drop-add", "orange-y-inflected-endings", "orange-y-endings-longer-words", "orange-final-y-ey-ie", "orange-unaccented-final-syllables", "orange-unaccented-et-it-ate", "orange-unaccented-le-el-il-al", "orange-unaccented-er-or-ar-our", "cher-zhur-endings", "comparative-er-est-y-to-i", "suffixes-y-ly-ily", "suffixes-ment-less-ness", "prefixes-un-in-dis-mis", "prefixes-pre-fore-post-after-re", "prefix-assimilation-in-im-il-ir", "adding-ion-vowel-spelling-change", "suffixes-ent-ence-ant-ance", "suffixes-ent-ence-ency-ant-ance-ancy", "suffixes-able-ible", "able-ible-e-drop-keep-y-to-i", "greek-phon-photo-graph-tele", "greek-therm-meter-geo-scope-logy-bio", "latin-intra-inter-intro-circum", "latin-duc-duct-ver-vert-fer"];function orderedWordSets(){const colours=['RED','YELLOW','ORANGE','BLUE'];const rank=s=>{const i=colours.indexOf(s.title.split(':')[0].trim().toUpperCase());return i<0?colours.length:i};const pos=s=>{const i=TRAIL.indexOf(s.id);return i<0?999:i};return sets.slice().sort((a,b)=>rank(a)-rank(b)||pos(a)-pos(b))}
 function studentWordSets(){return orderedWordSets().filter(s=>studentProfileAllowed instanceof Set&&studentProfileAllowed.has(s.id))}
 function currentSet(){return sets.find(s=>s.id===selectedId)||sets[0]}
 function studentSortUrl(){const url=new URL(location.href);const ids=sets.filter(s=>BUILTIN_SORT_IDS.has(s.id)&&sortIsVisible(s.id)).map(s=>s.id);url.searchParams.delete('reports');url.hash=new URLSearchParams({sorts:JSON.stringify(ids)}).toString();return url.href}
 function updateAccessSummary(){const available=studentWordSets();$('accessCount').textContent=available.length+' of '+sets.length+' sorts shown';$('studentSortLink').value=studentSortUrl();if(accessLoadError)$('accessStatus').textContent='This saved selection could not be read. Choose the sorts again, then copy a new student link.'}
 function renderSortAccess(){const box=$('sortGroups');box.replaceChildren();const groups=new Map();for(const set of orderedWordSets()){const colour=set.title.includes(':')?set.title.split(':')[0].trim():'OTHER';if(!groups.has(colour))groups.set(colour,[]);groups.get(colour).push(set)}for(const [colour,items] of groups){const field=document.createElement('fieldset');field.className='sortGroup';const legend=document.createElement('legend');legend.textContent=colour;field.append(legend);const groupButtons=document.createElement('div');groupButtons.className='row';for(const [text,on] of [['Show group',true],['Hide group',false]]){const button=document.createElement('button');button.type='button';button.textContent=text;button.onclick=()=>{if(allowedSortIds===null)allowedSortIds=new Set(sets.map(s=>s.id));for(const set of items){if(on)allowedSortIds.add(set.id);else allowedSortIds.delete(set.id)}saveSortAccess();renderSortAccess()};groupButtons.append(button)}field.append(groupButtons);for(const set of items){const label=document.createElement('label');label.className='sortSwitch';const input=document.createElement('input');input.type='checkbox';input.checked=sortIsVisible(set.id);input.setAttribute('role','switch');input.setAttribute('aria-label','Show '+set.title+' to students');input.dataset.sortId=set.id;input.onchange=()=>{if(allowedSortIds===null)allowedSortIds=new Set(sets.map(s=>s.id));if(input.checked)allowedSortIds.add(set.id);else allowedSortIds.delete(set.id);saveSortAccess()};const title=document.createElement('span');title.textContent=set.title.replace(/^[^:]+:\s*/,'');label.append(input,title);field.append(label)}box.append(field)}updateAccessSummary()}
 function saveSortAccess(){accessLoadError=false;let saved=true;try{localStorage.setItem(SORT_ACCESS_STORE,JSON.stringify([...allowedSortIds]))}catch(e){saved=false}if(new URLSearchParams(location.hash.slice(1)).has('sorts')){try{history.replaceState(null,'',studentSortUrl())}catch(e){}}refreshSets();$('accessStatus').textContent=saved?'Selection saved. Copy the updated student link for your class.':'Selection changed for this visit. Copy the student link to keep it; browser storage is unavailable.'}
-function renderStudentColourMenus(){const container=$('studentColourMenus');container.replaceChildren();const visible=studentWordSets(),colours=[['RED','#c95c58'],['YELLOW','#dbb63f'],['ORANGE','#da8a43'],['BLUE','#5984bb']];if(visible.some(s=>!['RED','YELLOW','ORANGE','BLUE'].includes(s.title.split(':')[0].trim().toUpperCase())))colours.push(['OTHER','#728a7c']);for(const [colour,accent] of colours){const items=visible.filter(s=>{const prefix=s.title.split(':')[0].trim().toUpperCase();return colour==='OTHER'?!['RED','YELLOW','ORANGE','BLUE'].includes(prefix):prefix===colour});const group=document.createElement('div');group.className='colourMenu';group.style.setProperty('--sortColour',accent);const heading=document.createElement('h3');heading.id='colourHeading'+colour;heading.textContent=colour;group.append(heading);if(!items.length){const empty=document.createElement('p');empty.className='colourEmpty';empty.textContent='Sign in first';group.append(empty)}else{const details=document.createElement('details');details.className='colourDropdown';const summary=document.createElement('summary');summary.id='colourMenu'+colour;summary.setAttribute('aria-describedby',heading.id);const chosen=items.find(s=>s.id===selectedId);summary.textContent=chosen?chosen.title.replace(/^[^:]+:\s*/,''):'Choose a sort';const options=document.createElement('div');options.className='colourOptions';for(const set of items){const button=document.createElement('button');button.type='button';button.textContent=set.title.replace(/^[^:]+:\s*/,'');button.setAttribute('aria-pressed',String(set.id===selectedId));button.onclick=()=>{selectedId=set.id;refreshSets();openActivities()};options.append(button)}details.append(summary,options);details.addEventListener('toggle',()=>{if(details.open)for(const other of container.querySelectorAll('details'))if(other!==details)other.open=false});details.addEventListener('keydown',e=>{if(e.key==='Escape'){details.open=false;summary.focus()}});group.append(details)}container.append(group)}$('selectedSortName').textContent=visible.find(s=>s.id===selectedId)?.title||''}
+function renderStudentColourMenus(){const container=$('studentColourMenus');container.replaceChildren();const visible=studentWordSets(),colours=[['RED','#c95c58'],['YELLOW','#dbb63f'],['ORANGE','#da8a43'],['BLUE','#5984bb']];if(visible.some(s=>!['RED','YELLOW','ORANGE','BLUE'].includes(s.title.split(':')[0].trim().toUpperCase())))colours.push(['OTHER','#728a7c']);for(const [colour,accent] of colours){const items=visible.filter(s=>{const prefix=s.title.split(':')[0].trim().toUpperCase();return colour==='OTHER'?!['RED','YELLOW','ORANGE','BLUE'].includes(prefix):prefix===colour});const group=document.createElement('div');group.className='colourMenu';group.style.setProperty('--sortColour',accent);const heading=document.createElement('h3');heading.id='colourHeading'+colour;heading.textContent=colour;group.append(heading);if(!items.length){const empty=document.createElement('p');empty.className='colourEmpty';empty.textContent=chosenStudentId?'Not open yet':'Sign in first';group.append(empty)}else{const details=document.createElement('details');details.className='colourDropdown';const summary=document.createElement('summary');summary.id='colourMenu'+colour;summary.setAttribute('aria-describedby',heading.id);const chosen=items.find(s=>s.id===selectedId);summary.textContent=chosen?chosen.title.replace(/^[^:]+:\s*/,''):(items.length+' open');const options=document.createElement('div');options.className='colourOptions';for(const set of items){const button=document.createElement('button');button.type='button';button.textContent=(window.WSAV?WSAV.badge(set.id):'')+set.title.replace(/^[^:]+:\s*/,'');button.setAttribute('aria-pressed',String(set.id===selectedId));button.onclick=()=>{selectedId=set.id;refreshSets();openActivities()};options.append(button)}details.append(summary,options);details.addEventListener('toggle',()=>{if(details.open)for(const other of container.querySelectorAll('details'))if(other!==details)other.open=false});details.addEventListener('keydown',e=>{if(e.key==='Escape'){details.open=false;summary.focus()}});group.append(details)}container.append(group)}$('selectedSortName').textContent=visible.find(s=>s.id===selectedId)?.title||''}
 function refreshSets(){const orderedSets=orderedWordSets(),visible=studentWordSets();if($('teacher').hidden&&selectedId&&!visible.some(s=>s.id===selectedId))selectedId='';$('setSelect').replaceChildren();for(const s of visible){const o=document.createElement('option');o.value=s.id;o.textContent=s.title;$('setSelect').append(o)}$('setSelect').value=visible.some(s=>s.id===selectedId)?selectedId:visible[0]?.id||'';$('teacherSet').replaceChildren();for(const s of orderedSets){const o=document.createElement('option');o.value=s.id;o.textContent=s.title;$('teacherSet').append(o)}$('teacherSet').value=selectedId||orderedSets[0]?.id||'';$('setSelect').disabled=!visible.length;$('startBtn').disabled=!chosenStudentId||!visible.some(s=>s.id===selectedId);$('noSetsMessage').hidden=!!visible.length;$('roundLength').disabled=!visible.length;showCategories();updateAccessSummary();renderStudentColourMenus()}
 function showCategories(){$('categories').replaceChildren();if((!selectedId||!studentWordSets().length)&&$('teacher').hidden)return;currentSet().categories.forEach(c=>{let el=document.createElement('span');el.className='chip';el.textContent=c;$('categories').append(el)})}
 function screen(id){if(id!=='read-story'&&typeof activeReadingRound!=='undefined')leaveReadingTracking();if(id!=='sent-quiz'&&typeof activeSentenceRound!=='undefined')leaveSentenceTracking();if(id!=='sent-quiz')stopVictory();if(id!=='play'&&typeof activeTrackedRound!=='undefined'&&activeTrackedRound&&!activeTrackedRound.completed){setTimedPractice(false);publishRoundSnapshot()}['home','play','finish','teacher','activities','sort-test','sent-quiz','sent-results','read-story','read-results'].forEach(x=>$(x).hidden=x!==id);$('homeBtn').hidden=id==='home'||id==='teacher';$('roleToggle').textContent=id==='teacher'?'Student view':'Teacher view';$('roleToggle').setAttribute('aria-label',id==='teacher'?'Switch to student view':'Switch to teacher view')}function stopAudio(){stopVictory();if(audio){audio.pause();audio=null}}
@@ -158,7 +163,7 @@ function setupStudentTracking(){$('timeDayFilter').value=classroomDay();$('timeD
 setupStudentTracking();
 
 
-async function fetchStudentAssignment(studentId){return{studentId,sortIds:[...BUILTIN_SORT_IDS],progress:{},progressDay:''}}
+async function fetchStudentAssignment(studentId){return{studentId,sortIds:window.WSAV?WSAV.openIds():[],progress:{},progressDay:''}}
 async function loadStudentProfile(studentId){const request=++profileRequest;studentProfileAllowed=null;selectedId='';refreshSets();if(!studentId){$('studentProfileStatus').textContent='';refreshSets();return}const data=await fetchStudentAssignment(studentId);if(request!==profileRequest||chosenStudentId!==studentId)return;studentProfileAllowed=new Set(data.sortIds);mergeProfileProgress(data);$('studentProfileStatus').textContent='';refreshSets()}
 async function verifyAssignedSort(){if(!chosenStudentId){$('studentName').focus();return false}if(!selectedId)return false;const studentId=chosenStudentId,sortId=selectedId;$('startBtn').disabled=true;try{const data=await fetchStudentAssignment(studentId);if(chosenStudentId!==studentId)return false;studentProfileAllowed=new Set(data.sortIds);lastVerifiedProfile=data;mergeProfileProgress(data);refreshSets();if(!data.sortIds.includes(sortId)){screen('home');$('studentProfileStatus').textContent='Your assignments changed. Choose one of your assigned sorts.';return false}return selectedId===sortId}catch(e){studentProfileAllowed=null;screen('home');refreshSets();$('studentProfileStatus').textContent='Your profile could not be checked. Choose your name again to retry.';return false}}
 let teacherProfiles=new Map(),assignmentLoading=false,assignmentSaving=false;
@@ -253,10 +258,11 @@ return {open,resume:()=>{if(!solved&&!$('quiz').hidden)setSentenceTimedPractice(
 /* ============================================================
    8/9 Collab Basecamp: Word Studio sign-in and Avalanche HQ.
    Students sign in with the same nickname + PIN as Avalanche HQ.
-   Every finished round (Build the Word, Which Word Fits?, Read a Story)
-   goes to their own tab in the Avalanche HQ sheet with the date.
+   Each student has two sorts open: the one they're working on and one ahead
+   (plus any they've finished, for review). Avalanche HQ keeps track (WordStudio.gs).
+   Every finished round (Build the Word, Which Word Fits?, Read a Story) goes to the
+   "Word Studio Rounds" tab. Finishing all three for a sort earns AvCash once.
    Rounds that can't be sent yet wait on this Chromebook and go next time.
-   Students must sign in to practise.
    ============================================================ */
 (function () {
   'use strict';
@@ -270,8 +276,11 @@ return {open,resume:()=>{if(!solved&&!$('quiz').hidden)setSentenceTimedPractice(
                set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
   // Same session keys as the Unit Path, so a student signed in on another Basecamp page in this tab stays signed in.
-  const AUTH = { token: ss.get('avToken'), name: ss.get('avName') || '', guest: false, nicks: null, waiting: false };
+  // mode: 'loading' (asking Avalanche HQ), 'trail' (two sorts open), 'open' (Avalanche HQ not set up yet: every sort open), 'error'
+  const AUTH = { token: ss.get('avToken'), name: ss.get('avName') || '', nicks: null, mode: 'loading', p: null };
   const box = el('wsSign');
+  const titleOf = id => ((sets.find(x => x.id === id) || {}).title || '');
+  const short = t => String(t).replace(/^[^:]+:\s*/, '');
 
   async function api(action, extra) {
     const res = await fetch(AV_API, { method: 'POST', body: JSON.stringify(Object.assign({ action, token: AUTH.token }, extra || {})) });
@@ -280,9 +289,37 @@ return {open,resume:()=>{if(!solved&&!$('quiz').hidden)setSentenceTimedPractice(
     return j.data;
   }
 
-  function toast(text) {
+  function toast(text, long) {
     let t = el('wsToast'); if (!t) { t = document.createElement('div'); t.id = 'wsToast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-    t.textContent = text; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, 5000);
+    t.textContent = text; t.hidden = false; clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, long ? 9000 : 5000);
+  }
+
+  /* ---------- which sorts are open ---------- */
+  function openIds() {
+    if (!AUTH.token) return [];
+    if (AUTH.mode === 'open') return [...BUILTIN_SORT_IDS];
+    if (AUTH.mode === 'trail' && AUTH.p) return AUTH.p.open.filter(id => BUILTIN_SORT_IDS.has(id));
+    return [];
+  }
+  function badge(id) {
+    const p = AUTH.p; if (AUTH.mode !== 'trail' || !p) return '';
+    return id === p.working ? '🧭 ' : id === p.ahead ? '⏭ ' : p.finished.indexOf(id) >= 0 ? '✓ ' : '';
+  }
+  function gotProgress(p) {
+    if (!p || !Array.isArray(p.open)) return;
+    AUTH.p = p; AUTH.mode = 'trail';
+    applyOpen(); draw();
+  }
+  // Show the open sorts without leaving the screen the student is on.
+  function applyOpen() { if (!chosenStudentId) return; studentProfileAllowed = new Set(openIds()); refreshSets(); }
+  async function loadProgress() {
+    AUTH.mode = 'loading'; draw();
+    try { gotProgress(await api('wordProgress')); }
+    catch (e) {
+      if (e.code === 'signin') { signOut(); toast('Please sign in again.'); return; }
+      if (e.unknown) { AUTH.mode = 'open'; applyOpen(); draw(); return; }   // Avalanche HQ not updated yet
+      AUTH.mode = 'error'; AUTH.err = e.message; draw();
+    }
   }
 
   /* ---------- who is practising ---------- */
@@ -293,51 +330,56 @@ return {open,resume:()=>{if(!solved&&!$('quiz').hidden)setSentenceTimedPractice(
     loadStudentProfile(id);
   }
   function signedIn(token, name) {
-    AUTH.token = token; AUTH.name = name; AUTH.guest = false;
+    AUTH.token = token; AUTH.name = name; AUTH.p = null;
     ss.set('avToken', token); ss.set('avName', name);
-    setStudent('av-' + name); cheerNames(); draw(); flush(true);
+    setStudent('av-' + name); cheerNames(); loadProgress().then(() => flush(true));
   }
   function signOut() {
-    const t = AUTH.token; AUTH.token = null; AUTH.name = ''; AUTH.guest = false; ss.set('avToken', null); ss.set('avName', null);
+    const t = AUTH.token; AUTH.token = null; AUTH.name = ''; AUTH.p = null; AUTH.mode = 'loading'; ss.set('avToken', null); ss.set('avName', null);
     if (t) fetch(AV_API, { method: 'POST', body: JSON.stringify({ action: 'logout', token: t }) }).catch(() => {});
     setStudent(''); draw();
   }
-  function guest() { AUTH.guest = true; setStudent('guest'); draw(); }
+  function go(id) { if (!id) return; selectedId = id; refreshSets(); openActivities(); }
 
-  /* ---------- the sign-in box on the home screen ---------- */
+  /* ---------- the box on the home screen ---------- */
   function draw() {
     if (AUTH.token) {
-      const waiting = queue().filter(q => q.who === AUTH.name).length;
-      box.innerHTML = `<p class="wsWho">Signed in as <strong>${esc(AUTH.name)}</strong>. Your finished rounds go to your teacher.
-        <button type="button" class="linkbtn" data-k="out">Not you? Sign out</button></p>` +
+      const waiting = queue().filter(q => q.who === AUTH.name).length, p = AUTH.p;
+      let trail = '';
+      if (AUTH.mode === 'loading') trail = '<p class="small muted">Loading your word sorts…</p>';
+      else if (AUTH.mode === 'error') trail = `<p class="wsMsg small">Your word sorts couldn’t load: ${esc(AUTH.err || '')}</p><button type="button" class="linkbtn" data-k="retry">Try again</button>`;
+      else if (AUTH.mode === 'trail' && p) {
+        const card = (label, id, note) => `<div class="wsTrailCard"><span class="wsTrailLabel">${label}</span><strong>${esc(titleOf(id))}</strong>${note ? `<span class="small muted">${note}</span>` : ''}<button type="button" class="primary" data-go="${esc(id)}">Open →</button></div>`;
+        trail = '<div class="wsTrail">' +
+          (p.working ? card('🧭 Working on', p.working, p.reward > 0 ? 'Finish all three activities to earn ' + p.reward + ' AvCash.' : 'Finish all three activities to open the next sort.') : '<div class="wsTrailCard"><strong>🏔️ You finished every sort. Summit reached!</strong></div>') +
+          (p.ahead ? card('⏭ One ahead', p.ahead, p.finished.indexOf(p.ahead) >= 0 ? 'Finished · open for review.' : 'You can work on this one too.') : '') +
+          '</div>' + `<p class="small muted">${p.finished.length} of ${BUILTIN_SORT_IDS.size} sorts finished${p.finished.length ? ' · finished sorts (✓) stay open for review' : ''}.</p>`;
+      }
+      box.innerHTML = `<p class="wsWho">Signed in as <strong>${esc(AUTH.name)}</strong>. <button type="button" class="linkbtn" data-k="out">Not you? Sign out</button></p>` + trail +
         (waiting ? `<p class="small muted">${waiting} finished round${waiting === 1 ? ' is' : 's are'} saved on this Chromebook and will be sent soon.</p>` : '');
       box.querySelector('[data-k=out]').onclick = signOut;
+      const r = box.querySelector('[data-k=retry]'); if (r) r.onclick = loadProgress;
+      box.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => go(b.dataset.go); });
       return;
     }
-    if (AUTH.guest) {
-      box.innerHTML = `<p class="wsWho">Practising without signing in. Nothing goes to your teacher.
-        <button type="button" class="linkbtn" data-k="in">Sign in instead</button></p>`;
-      box.querySelector('[data-k=in]').onclick = () => { AUTH.guest = false; setStudent(''); draw(); };
-      return;
-    }
-    box.innerHTML = `<p class="wsSignTitle"><strong>Sign in so your teacher sees your practice.</strong><br><span class="small muted">Use the same nickname and PIN as Avalanche HQ.</span></p>
+    box.innerHTML = `<p class="wsSignTitle"><strong>Sign in to start practising.</strong><br><span class="small muted">Use the same nickname and PIN as Avalanche HQ.</span></p>
       <div class="wsRow"><label>Nickname <select data-k="nick"><option value="">Loading…</option></select></label>
       <label>PIN <input data-k="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" size="6"></label>
       <button type="button" class="primary" data-k="go">Sign in</button></div>
       <p class="wsMsg small" role="status"></p>`;
-    const sel = box.querySelector('[data-k=nick]'), pin = box.querySelector('[data-k=pin]'), msg = box.querySelector('.wsMsg'), go = box.querySelector('[data-k=go]');
+    const sel = box.querySelector('[data-k=nick]'), pin = box.querySelector('[data-k=pin]'), msg = box.querySelector('.wsMsg'), goBtn = box.querySelector('[data-k=go]');
     loadNicks().then(n => { sel.innerHTML = '<option value="">Pick your nickname</option>' + n.map(x => `<option value="${esc(x.id)}">${esc(x.nickname)}</option>`).join(''); })
       .catch(() => { sel.innerHTML = '<option value="">Not available</option>'; msg.textContent = 'Can’t reach Avalanche HQ right now. Check your internet, then reload the page.'; });
     const signIn = async () => {
       if (!sel.value) { msg.textContent = 'Pick your nickname first.'; return; }
       const p = pin.value.trim(); if (!p) { msg.textContent = 'Type your PIN.'; return; }
-      msg.textContent = 'Signing in…'; go.disabled = true;
+      msg.textContent = 'Signing in…'; goBtn.disabled = true;
       try {
         const r = await api('login', { studentId: sel.value, pin: p });
-        signedIn(r.token, r.view && r.view.me ? r.view.me.nickname : sel.options[sel.selectedIndex].text);
-      } catch (e) { msg.textContent = e.message; go.disabled = false; pin.value = ''; pin.focus(); }
+        signedIn(r.token, r.view && r.view.nickname ? r.view.nickname : sel.options[sel.selectedIndex].text);
+      } catch (e) { msg.textContent = e.message; goBtn.disabled = false; pin.value = ''; pin.focus(); }
     };
-    go.onclick = signIn;
+    goBtn.onclick = signIn;
     pin.addEventListener('keydown', e => { if (e.key === 'Enter') signIn(); });
   }
   function loadNicks() { return AUTH.nicks ? Promise.resolve(AUTH.nicks) : api('nicknames').then(n => (AUTH.nicks = n)); }
@@ -349,13 +391,14 @@ return {open,resume:()=>{if(!solved&&!$('quiz').hidden)setSentenceTimedPractice(
 
   /* ---------- sending finished rounds ---------- */
   const queue = () => { const q = ls.get(QUEUE); return Array.isArray(q) ? q : []; };
+  const drop = id => ls.set(QUEUE, queue().filter(x => x.round.id !== id));
   const sent = new Set();
   function roundSnapshot(p) {
     if (!p || !p.metrics || p.metrics.completed !== 1 || sent.has(p.id)) return;
     sent.add(p.id);
-    if (!AUTH.token || !String(chosenStudentId).startsWith('av-')) return;   // practising without signing in
-    const set = sets.find(x => x.id === p.sortId) || {}, m = p.metrics, t = p.timing || {};
-    const round = { id: p.id, sortId: p.sortId, sort: set.title || p.sortId, activity: { spelling: 'Build the Word', sentence: 'Which Word Fits?', reading: 'Read a Story' }[p.activity || 'spelling'],
+    if (!AUTH.token || !String(chosenStudentId).startsWith('av-')) return;
+    const m = p.metrics, t = p.timing || {};
+    const round = { id: p.id, sortId: p.sortId, sort: titleOf(p.sortId) || p.sortId, activity: { spelling: 'Build the Word', sentence: 'Which Word Fits?', reading: 'Read a Story' }[p.activity || 'spelling'],
       planned: m.planned, firstTry: m.firstTry, hints: m.hints, reveals: m.reveals || 0,
       activeSec: Math.round((t.activeMs || 0) / 1000), elapsedSec: Math.round((t.elapsedMs || 0) / 1000), finishedAt: new Date().toISOString() };
     const q = queue(); if (!q.some(x => x.round.id === round.id)) q.push({ who: AUTH.name, round }); ls.set(QUEUE, q);
@@ -364,27 +407,38 @@ return {open,resume:()=>{if(!solved&&!$('quiz').hidden)setSentenceTimedPractice(
   let flushing = false;
   async function flush(quiet) {
     if (flushing || !AUTH.token) return; flushing = true;
-    let ok = 0, problem = null;
+    let ok = 0, problem = null, last = null;
+    const earned = [];
     try {
       for (const item of queue().filter(x => x.who === AUTH.name)) {
-        try { await api('wordDone', { round: item.round }); ok++; ls.set(QUEUE, queue().filter(x => x.round.id !== item.round.id)); }
-        catch (e) { problem = e; break; }
+        try {
+          const r = await api('wordDone', { round: item.round }); ok++; drop(item.round.id); last = r;
+          if (r && r.finishedSort) earned.push(r);
+        } catch (e) {
+          if (e.code === 'wordClosed') { drop(item.round.id); continue; }   // that sort isn't open for them: not counted, nothing to retry
+          problem = e; break;
+        }
       }
     } finally { flushing = false; }
+    if (last && Array.isArray(last.open)) gotProgress(last);
     if (problem && problem.code === 'signin') { toast('Sign in again so your teacher gets your rounds.'); signOut(); return; }
-    if (problem) { if (!quiet) toast(problem.unknown ? 'Saved on this Chromebook. It goes to your teacher once Avalanche HQ is ready.' : 'Couldn’t reach Avalanche HQ. Saved on this Chromebook; it will send next time.'); }
+    if (earned.length) {
+      const e = earned[earned.length - 1];
+      toast('🎉 You finished ' + short(e.finishedSort) + '!' + (e.earned > 0 ? ' +' + e.earned + ' AvCash.' : '') + (e.working ? ' Next sort: ' + short(titleOf(e.ahead || e.working)) : ''), true);
+      if (typeof celebrate === 'function') celebrate();
+    } else if (problem) { if (!quiet) toast(problem.unknown ? 'Saved on this Chromebook. It goes to your teacher once Avalanche HQ is ready.' : 'Couldn’t reach Avalanche HQ. Saved on this Chromebook; it will send next time.'); }
     else if (ok && !quiet) toast('✓ Sent to your teacher · ' + AUTH.name);
     if (!el('home').hidden) draw();
   }
   function note() {
     if (AUTH.token && String(chosenStudentId).startsWith('av-')) return 'This round goes to your teacher’s Avalanche HQ sheet.';
-    return 'You practised without signing in, so this round was not sent to your teacher.';
+    return 'Sign in so your teacher gets your rounds.';
   }
 
-  window.WSAV = { roundSnapshot, note };
-  // Back to the home screen: show the latest sign-in state.
+  window.WSAV = { roundSnapshot, note, openIds, badge };
+  // Back to the home screen: show the latest state.
   el('homeBtn').addEventListener('click', draw); el('activityBack').addEventListener('click', draw);
-  if (AUTH.token && AUTH.name) { chosenStudentId = ''; setStudent('av-' + AUTH.name); cheerNames(); flush(true); }
+  if (AUTH.token && AUTH.name) { chosenStudentId = ''; setStudent('av-' + AUTH.name); cheerNames(); loadProgress().then(() => flush(true)); }
   draw();
 })();
 
